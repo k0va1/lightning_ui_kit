@@ -9,13 +9,14 @@
   <% end %>
   <span data-slot="control" class="<%= control_classes %>">
     <input
+      id="<%= input_id %>"
       type="<%= input_type %>"
       value="<%= @value %>"
       readonly
       class="<%= input_classes %>"
       data-lui-clipboard-target="input"
     />
-    <button type="button" class="<%= copy_button_classes %>" data-action="click->lui-clipboard#copy" aria-label="Copy to clipboard">
+    <button type="button" class="<%= copy_button_classes %>" data-action="click->lui-clipboard#copy" aria-label="<%= copy_label %>">
       <span data-lui-clipboard-target="icon">
         <%= heroicon("clipboard-document", variant: :outline, options: { class: "lui:size-5" }) %>
       </span>
@@ -24,7 +25,7 @@
       </span>
     </button>
     <% if @secret %>
-      <button type="button" class="<%= toggle_button_classes %>" data-action="click->lui-clipboard#toggle" aria-label="Toggle visibility">
+      <button type="button" class="<%= toggle_button_classes %>" data-action="click->lui-clipboard#toggle" aria-label="<%= show_label %>" data-lui-clipboard-target="toggle">
         <span data-lui-clipboard-target="showIcon">
           <%= heroicon("eye", variant: :outline, options: { class: "lui:size-5" }) %>
         </span>
@@ -34,4 +35,5 @@
       </button>
     <% end %>
   </span>
+  <span class="lui:sr-only" aria-live="polite" data-lui-clipboard-target="status"></span>
 <% end %>

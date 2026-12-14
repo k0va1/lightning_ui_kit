@@ -3,6 +3,7 @@
   <% if @description %>
     <%= tag.p(
       @description,
+      id: description_id,
       class: "lui:text-base/6 lui:text-foreground-muted lui:data-disabled:opacity-50 lui:sm:text-sm/6",
       data: description_data
     ) %>
@@ -19,9 +20,11 @@
     aria: button_aria,
     role: "switch",
     type: "button",
-    tabindex: 0,
+    disabled: @disabled,
     data: button_data
   ) do %>
+    <%# Expands the touch target to at least 44px on coarse pointers (the sm switch is only 20px tall). %>
+    <span aria-hidden="true" class="lui:absolute lui:top-1/2 lui:left-1/2 lui:size-[max(100%,2.75rem)] lui:-translate-x-1/2 lui:-translate-y-1/2 lui:pointer-fine:hidden"></span>
     <%= tag.span(aria: { hidden: true }, class: knob_classes) %>
     <%= render_hidden_field %>
   <% end %>

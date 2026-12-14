@@ -17,7 +17,7 @@
     <% if @multiple %>
       <%# Multiple selection: tags + input in a styled container %>
       <div
-        class="lui:relative lui:flex lui:flex-wrap lui:items-center lui:gap-1.5 lui:w-full lui:min-h-[42px] lui:sm:min-h-[38px] lui:rounded-lg lui:border lui:border-border lui:data-[hover]:border-border-hover lui:bg-surface-input lui:shadow-sm lui:px-2 lui:py-1.5 lui:focus-within:ring-2 lui:focus-within:ring-focus lui:focus-within:ring-offset-0 <%= 'lui:opacity-50' if @disabled %> <%= 'lui:border-destructive-border' if has_errors? %>"
+        class="lui:relative lui:flex lui:flex-wrap lui:items-center lui:gap-1.5 lui:w-full lui:min-h-[42px] lui:sm:min-h-[38px] lui:rounded-lg lui:border lui:border-border-input lui:data-[hover]:border-border-input-hover lui:bg-surface-input lui:shadow-sm lui:px-2 lui:py-1.5 lui:focus-within:ring-2 lui:focus-within:ring-focus lui:focus-within:ring-offset-0 <%= 'lui:opacity-50' if @disabled %> <%= 'lui:border-destructive-border' if has_errors? %>"
         data-lui-combobox-target="inputWrapper selectedTags"
       >
         <input
@@ -26,6 +26,7 @@
           aria-autocomplete="list"
           aria-expanded="false"
           aria-haspopup="listbox"
+          aria-controls="<%= listbox_id %>"
           autocomplete="off"
           class="lui:flex-1 lui:min-w-[120px] lui:border-0 lui:bg-transparent lui:p-0 lui:text-base/6 lui:text-foreground lui:placeholder:text-foreground-muted lui:sm:text-sm/6 lui:focus:outline-none lui:focus:ring-0"
           placeholder="<%= @placeholder %>"
@@ -44,13 +45,14 @@
         </div>
       <% else %>
         <%# Single selection: standard input styling %>
-        <span class="lui:relative lui:block lui:w-full lui:before:absolute lui:before:inset-px lui:before:rounded-[7px] lui:before:bg-surface-input lui:before:shadow-sm lui:after:pointer-events-none lui:after:absolute lui:after:inset-0 lui:after:rounded-lg lui:after:ring-transparent lui:after:ring-inset lui:sm:focus-within:after:ring-2 lui:sm:focus-within:after:ring-focus lui:has-data-disabled:opacity-50 lui:has-data-disabled:before:bg-surface-hover lui:has-data-disabled:before:shadow-none lui:has-data-invalid:before:shadow-destructive-border/10">
+        <span class="lui:relative lui:block lui:w-full lui:before:absolute lui:before:inset-px lui:before:rounded-[7px] lui:before:bg-surface-input lui:before:shadow-sm lui:after:pointer-events-none lui:after:absolute lui:after:inset-0 lui:after:rounded-lg lui:after:ring-transparent lui:after:ring-inset lui:focus-within:after:ring-2 lui:focus-within:after:ring-focus lui:has-data-disabled:opacity-50 lui:has-data-disabled:before:bg-surface-hover lui:has-data-disabled:before:shadow-none lui:has-data-invalid:before:shadow-destructive-border/10">
           <input
           type="text"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded="false"
           aria-haspopup="listbox"
+          aria-controls="<%= listbox_id %>"
           autocomplete="off"
           class="<%= input_classes %>"
           placeholder="<%= @placeholder %>"
@@ -68,41 +70,51 @@
             </span>
           </span>
         <% end %>
-        <%# Dropdown listbox %>
+        <%# Dropdown panel: listbox of options + status messages + create option %>
         <div
-      data-lui-combobox-target="listbox"
-      role="listbox"
-      aria-label="<%= effective_label || 'Options' %>"
-      class="lui:hidden lui:absolute lui:z-50 lui:mt-1 lui:w-full lui:max-h-60 lui:overflow-auto lui:rounded-lg lui:bg-surface lui:p-1 lui:shadow-lg lui:ring-1 lui:ring-border"
-    >
+          data-lui-combobox-target="listbox"
+          class="lui:hidden lui:absolute lui:z-50 lui:mt-1 lui:w-full lui:max-h-60 lui:overflow-auto lui:rounded-lg lui:bg-surface lui:p-1 lui:shadow-lg lui:ring-1 lui:ring-border"
+        >
           <template data-lui-combobox-target="optionTemplate">
             <div
-          role="option"
-          data-lui-combobox-target="option"
-          class="lui:relative lui:cursor-pointer lui:select-none lui:rounded-md lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-foreground lui:sm:text-sm/6 lui:hover:bg-surface-tertiary lui:data-[selected]:bg-interactive-subtle lui:data-[highlighted]:bg-surface-tertiary lui:data-[disabled]:opacity-50 lui:data-[disabled]:cursor-not-allowed"
-          data-action="click->lui-combobox#selectOption mouseenter->lui-combobox#highlightOption"
-              >
-              <span data-label class="lui:block lui:truncate"></span>
-              <span data-checkmark class="lui:hidden lui:absolute lui:inset-y-0 lui:right-0 lui:flex lui:items-center lui:pr-3 lui:text-interactive">
-                <svg class="lui:size-5" viewBox="0 0 20 20" fill="currentColor">
+              role="option"
+              aria-selected="false"
+              data-lui-combobox-target="option"
+              class="lui:relative lui:cursor-pointer lui:select-none lui:rounded-md lui:py-1.5 lui:ps-3 lui:pe-9 lui:text-base/6 lui:text-foreground lui:sm:text-sm/6 lui:hover:bg-surface-hover lui:data-[highlighted]:bg-surface-hover lui:data-[disabled]:opacity-50 lui:data-[disabled]:cursor-not-allowed"
+              data-action="click->lui-combobox#selectOption mouseenter->lui-combobox#highlightOption"
+            >
+              <span data-label class="lui:block lui:break-words"></span>
+              <span data-checkmark class="lui:hidden lui:absolute lui:inset-y-0 lui:end-0 lui:flex lui:items-center lui:pe-3 lui:text-foreground">
+                <svg class="lui:size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
                 </svg>
               </span>
             </div>
           </template>
-          <div data-lui-combobox-target="optionsContainer"></div>
-          <div data-lui-combobox-target="loading" class="lui:hidden lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-foreground-muted lui:sm:text-sm/6">
-            Loading...
-          </div>
-          <div data-lui-combobox-target="noResults" class="lui:hidden lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-foreground-muted lui:sm:text-sm/6">
-            No results found
+          <div
+            id="<%= listbox_id %>"
+            role="listbox"
+            aria-label="<%= effective_label || 'Options' %>"
+            <%= "aria-multiselectable=true" if @multiple %>
+            data-lui-combobox-target="optionsContainer"
+          ></div>
+          <div aria-live="polite" data-lui-combobox-target="status">
+            <div data-lui-combobox-target="loading" class="lui:hidden lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-foreground-muted lui:sm:text-sm/6">
+              Loading...
+            </div>
+            <div data-lui-combobox-target="noResults" class="lui:hidden lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-foreground-muted lui:sm:text-sm/6">
+              <%= empty_text %>
+            </div>
+            <div data-lui-combobox-target="error" class="lui:hidden lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-destructive-text lui:sm:text-sm/6">
+              <%= error_text %>
+            </div>
           </div>
           <% if @allow_custom %>
             <div
-          data-lui-combobox-target="createOption"
-          class="lui:hidden lui:cursor-pointer lui:rounded-md lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-interactive lui:sm:text-sm/6 lui:hover:bg-interactive-subtle lui:border-t lui:border-border-subtle lui:flex lui:items-center lui:gap-1.5"
-          data-action="click->lui-combobox#createCustomOption"
-              >
+              data-lui-combobox-target="createOption"
+              class="lui:hidden lui:cursor-pointer lui:rounded-md lui:py-1.5 lui:px-3 lui:text-base/6 lui:text-foreground lui:sm:text-sm/6 lui:hover:bg-surface-hover lui:border-t lui:border-border-subtle lui:flex lui:items-center lui:gap-1.5"
+              data-action="click->lui-combobox#createCustomOption"
+            >
               <%= heroicon "plus", variant: :solid, options: { class: "lui:size-4" } %>
               Create "<span data-lui-combobox-target="createOptionText"></span>"
             </div>

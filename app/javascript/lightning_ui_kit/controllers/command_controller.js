@@ -19,6 +19,7 @@ export default class extends Controller {
     })
 
     this.emptyTarget.classList.toggle("lui:hidden", visibleCount > 0)
+    this.inputTarget.setAttribute("aria-expanded", visibleCount > 0 ? "true" : "false")
     this.activeIndex = -1
     this.setActive(this.visibleItems[0])
   }
@@ -56,12 +57,26 @@ export default class extends Controller {
     this.dispatch("select", { detail: { value: item.getAttribute("data-value") } })
   }
 
+  // Highlights one item for keyboard and pointer alike: data-active and
+  // aria-selected drive the visual state, and aria-activedescendant lets
+  // screen readers announce it while focus stays in the search input.
   setActive(item) {
-    this.itemTargets.forEach((el) => el.removeAttribute("data-active"))
+    this.itemTargets.forEach((el) => {
+      el.removeAttribute("data-active")
+      el.setAttribute("aria-selected", "false")
+    })
     if (item) {
       item.setAttribute("data-active", "")
+      item.setAttribute("aria-selected", "true")
       this.activeIndex = this.visibleItems.indexOf(item)
+      if (item.id) {
+        this.inputTarget.setAttribute("aria-activedescendant", item.id)
+      } else {
+        this.inputTarget.removeAttribute("aria-activedescendant")
+      }
       item.scrollIntoView({ block: "nearest" })
+    } else {
+      this.inputTarget.removeAttribute("aria-activedescendant")
     }
   }
 

@@ -12,6 +12,8 @@
   --color-surface-invert: var(--lui-theme-surface-invert);
   --color-surface-overlay: var(--lui-theme-surface-overlay);
   --color-surface-hover: var(--lui-theme-surface-hover);
+  --color-switch-track: var(--lui-theme-switch-track);
+  --color-switch-knob: var(--lui-theme-switch-knob);
 
   --color-foreground: var(--lui-theme-foreground);
   --color-foreground-secondary: var(--lui-theme-foreground-secondary);
@@ -24,6 +26,8 @@
   --color-border-strong: var(--lui-theme-border-strong);
   --color-border-subtle: var(--lui-theme-border-subtle);
   --color-border-invert: var(--lui-theme-border-invert);
+  --color-border-input: var(--lui-theme-border-input);
+  --color-border-input-hover: var(--lui-theme-border-input-hover);
 
   --color-focus: var(--lui-theme-focus);
   --color-interactive: var(--lui-theme-interactive);
@@ -64,4 +68,21 @@
   40% { scale: 1.2; }
   70% { scale: 0.95; }
   100% { scale: 1; }
+}
+
+/*
+ * Reduced motion: collapse every kit transition/animation to an instant
+ * change. Components keep their opacity/colour end states, so no state is
+ * carried by motion alone. Opt out with data-lui-motion="essential" (spinners).
+ * Scoped to kit classes so host-app motion is untouched.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [class*="lui:"]:not([data-lui-motion="essential"]),
+  [class*="lui:"]:not([data-lui-motion="essential"])::before,
+  [class*="lui:"]:not([data-lui-motion="essential"])::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

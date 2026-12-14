@@ -142,6 +142,7 @@ class ComboboxComponentPreview < Lookbook::Preview
 
   # @label Server-Side Filtering (Demo)
   # @note This preview demonstrates the async filtering UI. In production, configure the `url` parameter to point to your API endpoint.
+  # If the request fails, the dropdown shows `error_text` instead of the "No results" message (`empty_text`).
   def async_filtering
     render LightningUiKit::ComboboxComponent.new(
       name: :user_id,

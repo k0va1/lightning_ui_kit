@@ -6,10 +6,12 @@
         role="tab"
         id="<%= tab_id(index) %>"
         aria-controls="<%= panel_id(index) %>"
-        aria-selected="<%= index == @default_tab %>"
+        aria-selected="<%= active?(index) %>"
+        tabindex="<%= active?(index) ? 0 : -1 %>"
+        <%= "data-active" if active?(index) %>
         class="<%= tab_classes %>"
         data-lui-tabs-target="tab"
-        data-action="click->lui-tabs#select"
+        data-action="click->lui-tabs#select keydown->lui-tabs#handleKeydown"
       >
         <%= tab.title %>
       </button>
@@ -20,7 +22,7 @@
       role="tabpanel"
       id="<%= panel_id(index) %>"
       aria-labelledby="<%= tab_id(index) %>"
-      class="lui:flex-1 lui:outline-hidden lui:hidden"
+      class="<%= panel_classes(index) %>"
       tabindex="0"
       data-lui-tabs-target="panel"
     >

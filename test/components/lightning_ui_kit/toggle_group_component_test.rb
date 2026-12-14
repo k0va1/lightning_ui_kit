@@ -40,4 +40,34 @@ class LightningUiKit::ToggleGroupComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, 'data-lui-toggle-group-type-value="single"'
   end
+
+  def test_items_pass_aria_and_title
+    result = render_inline(LightningUiKit::ToggleGroupComponent.new(aria: {label: "Formatting"})) do |group|
+      group.with_item(value: "bold", aria: {label: "Bold"}, title: "Bold") { "B" }
+    end
+    button = result.at_css("button")
+
+    assert_equal "Formatting", result.at_css("[role=group]")["aria-label"]
+    assert_equal "Bold", button["aria-label"]
+    assert_equal "Bold", button["title"]
+    assert_equal "false", button["aria-pressed"]
+  end
+
+  def test_selected_item_is_pressed_with_inverted_surface
+    result = render_inline(LightningUiKit::ToggleGroupComponent.new(value: "a")) do |group|
+      group.with_item(value: "a") { "A" }
+    end
+    button = result.at_css("button")
+
+    assert_equal "true", button["aria-pressed"]
+    assert_includes button["class"], "lui:data-[state=on]:bg-surface-invert"
+  end
+
+  def test_disabled_item
+    result = render_inline(LightningUiKit::ToggleGroupComponent.new) do |group|
+      group.with_item(value: "a", disabled: true) { "A" }
+    end
+
+    assert result.at_css("button[disabled]")
+  end
 end

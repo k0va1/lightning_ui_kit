@@ -30,4 +30,20 @@ class LightningUiKit::BadgeComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, "lui:bg-destructive/15"
   end
+
+  def test_default_status_uses_readable_text
+    result = render_inline(LightningUiKit::BadgeComponent.new) { "Status" }
+
+    assert_includes result.to_html, "lui:text-foreground-secondary"
+    refute_includes result.to_html, "lui:text-foreground-muted"
+  end
+
+  def test_error_progress_indicators_use_destructive_border
+    %i[incomplete partialy_complete].each do |progress|
+      result = render_inline(LightningUiKit::BadgeComponent.new(status: :error, progress: progress)) { "Error" }
+
+      assert_includes result.to_html, "lui:border-destructive"
+      refute_includes result.to_html, "foreground-invert"
+    end
+  end
 end

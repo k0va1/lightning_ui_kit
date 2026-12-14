@@ -11,10 +11,14 @@ export default class extends Controller {
 
   disconnect() {
     this.dialogTarget.removeEventListener("cancel", this.onCancel)
+    this.clearCloseTimer()
   }
 
   open() {
-    this.dialogTarget.showModal()
+    // Re-opening while a close animation is still running must not let the
+    // pending timer close the dialog right after it reopens.
+    this.clearCloseTimer()
+    if (!this.dialogTarget.open) this.dialogTarget.showModal()
 
     // Force a reflow so the closed -> open transition animates.
     requestAnimationFrame(() => {
@@ -31,7 +35,16 @@ export default class extends Controller {
       this.overlayTarget.classList.add(...this.overlayClosedClasses)
     }
 
-    setTimeout(() => this.dialogTarget.close(), 300)
+    this.clearCloseTimer()
+    this.closeTimer = setTimeout(() => {
+      this.closeTimer = null
+      this.dialogTarget.close()
+    }, 300)
+  }
+
+  clearCloseTimer() {
+    if (this.closeTimer) clearTimeout(this.closeTimer)
+    this.closeTimer = null
   }
 
   // Intercept native ESC-to-close so it animates out.

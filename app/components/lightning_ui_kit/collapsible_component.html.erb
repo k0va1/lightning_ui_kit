@@ -1,8 +1,20 @@
 <%= tag.div(class: classes, data: data) do %>
-  <div data-action="click->lui-collapsible#toggle" class="lui:cursor-pointer">
+  <button
+    type="button"
+    class="<%= trigger_classes %>"
+    aria-expanded="<%= open? %>"
+    aria-controls="<%= content_id %>"
+    data-lui-collapsible-target="trigger"
+    data-action="click->lui-collapsible#toggle"
+  >
     <%= trigger %>
-  </div>
-  <div data-lui-collapsible-target="content" class="<%= content_classes %>">
+  </button>
+  <div
+    id="<%= content_id %>"
+    data-lui-collapsible-target="content"
+    class="<%= content_classes %>"
+    <%= "inert" unless open? %>
+  >
     <div class="lui:overflow-hidden">
       <%= body %>
     </div>

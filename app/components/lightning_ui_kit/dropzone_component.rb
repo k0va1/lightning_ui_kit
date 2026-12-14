@@ -21,7 +21,20 @@ class LightningUiKit::DropzoneComponent < LightningUiKit::BaseComponent
   end
 
   def data
-    {controller: "lui-dropzone"}.merge(@options[:data] || {})
+    {
+      controller: "lui-dropzone",
+      lui_dropzone_uploading_text_value: t("lightning_ui_kit.dropzone.uploading", default: "Uploading…"),
+      lui_dropzone_uploaded_text_value: t("lightning_ui_kit.dropzone.uploaded", default: "Uploaded"),
+      lui_dropzone_upload_failed_text_value: t("lightning_ui_kit.dropzone.upload_failed", default: "Upload failed. Remove the file and try again.")
+    }.merge(@options[:data] || {})
+  end
+
+  def remove_file_label
+    t("lightning_ui_kit.dropzone.remove_file", default: "Remove file")
+  end
+
+  def remove_button_classes
+    "lui:inline-flex lui:shrink-0 lui:items-center lui:justify-center lui:rounded-full lui:text-foreground-muted lui:transition-colors lui:hover:text-foreground lui:cursor-pointer #{FOCUS_RING}"
   end
 
   def input_data

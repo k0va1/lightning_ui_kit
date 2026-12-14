@@ -1,6 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 import { computePosition, autoUpdate, offset, flip, shift, arrow, size } from "@floating-ui/dom"
 
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type='hidden'])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "summary",
+  "[contenteditable='true']",
+  "[tabindex]:not([tabindex='-1'])"
+].join(",")
+
 export default class extends Controller {
   static targets = ["template"]
   static values = {
@@ -19,18 +30,57 @@ export default class extends Controller {
     this.handleKeydown = this.handleKeydown.bind(this)
 
     // Handle touch devices - click to toggle
+    this.boundToggle = this.toggle.bind(this)
     if ('ontouchstart' in window) {
-      this.element.addEventListener('click', this.toggle.bind(this))
+      this.element.addEventListener('click', this.boundToggle)
     }
+
+    this.describeTrigger()
   }
 
   disconnect() {
     this.hide()
     this.clearTimeouts()
+    this.undescribeTrigger()
 
     if ('ontouchstart' in window) {
-      this.element.removeEventListener('click', this.toggle.bind(this))
+      this.element.removeEventListener('click', this.boundToggle)
     }
+  }
+
+  // Point the focusable trigger at the (always-present, hidden) tooltip text so
+  // screen readers announce it as the trigger's description.
+  describeTrigger() {
+    const id = this.tooltipId
+    if (!id) return
+
+    this.describedElement = this.findTrigger()
+    const ids = (this.describedElement.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean)
+    if (!ids.includes(id)) ids.push(id)
+    this.describedElement.setAttribute("aria-describedby", ids.join(" "))
+  }
+
+  undescribeTrigger() {
+    const id = this.tooltipId
+    if (!this.describedElement || !id) return
+
+    const ids = (this.describedElement.getAttribute("aria-describedby") || "").split(/\s+/).filter((t) => t && t !== id)
+    if (ids.length) {
+      this.describedElement.setAttribute("aria-describedby", ids.join(" "))
+    } else {
+      this.describedElement.removeAttribute("aria-describedby")
+    }
+    this.describedElement = null
+  }
+
+  findTrigger() {
+    const focusable = Array.from(this.element.querySelectorAll(FOCUSABLE_SELECTOR))
+      .find((el) => !(this.hasTemplateTarget && this.templateTarget.contains(el)))
+    return focusable || this.element
+  }
+
+  get tooltipId() {
+    return this.hasTemplateTarget ? this.templateTarget.firstElementChild?.id : null
   }
 
   show(event) {
@@ -49,14 +99,10 @@ export default class extends Controller {
     }
   }
 
+  // Hiding is immediate: the delay only applies to opening.
   hide() {
     this.clearTimeouts()
-
-    if (this.delayValue > 0) {
-      this.hideTimeout = setTimeout(() => this.destroyTooltip(), this.delayValue)
-    } else {
-      this.destroyTooltip()
-    }
+    this.destroyTooltip()
   }
 
   toggle(event) {
@@ -76,9 +122,10 @@ export default class extends Controller {
       // Create tooltip element
       const tooltip = document.createElement("div")
       tooltip.innerHTML = this.templateTarget.innerHTML
+      // The template copy keeps the id (it backs aria-describedby); avoid a duplicate.
+      tooltip.firstElementChild?.removeAttribute('id')
       tooltip.style.position = "absolute"
       tooltip.style.zIndex = "9999"
-      tooltip.setAttribute('role', 'tooltip')
       tooltip.setAttribute('data-lui-tooltip-instance', 'true')
       document.body.appendChild(tooltip)
       this.tooltip = tooltip
@@ -115,23 +162,20 @@ export default class extends Controller {
       this.cleanup = null
     }
 
-    if (this.tooltip) {
-      const tooltipContent = this.tooltip.firstElementChild
-      
+    const tooltip = this.tooltip
+    // Detach immediately so a quick re-show creates a fresh tooltip instead of
+    // being swallowed by the pending removal below.
+    this.tooltip = null
+
+    if (tooltip) {
+      const tooltipContent = tooltip.firstElementChild
+
       if (tooltipContent) {
-        // Fade out animation
+        // Fade out animation, then remove after the transition completes
         tooltipContent.style.opacity = '0'
-        
-        // Remove after transition completes
-        setTimeout(() => {
-          if (this.tooltip) {
-            this.tooltip.remove()
-            this.tooltip = null
-          }
-        }, 200) // Match the transition duration
+        setTimeout(() => tooltip.remove(), 200)
       } else {
-        this.tooltip.remove()
-        this.tooltip = null
+        tooltip.remove()
       }
     }
 

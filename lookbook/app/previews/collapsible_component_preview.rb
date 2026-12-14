@@ -2,7 +2,8 @@ class CollapsibleComponentPreview < Lookbook::Preview
   def default
     render LightningUiKit::CollapsibleComponent.new(class: "lui:max-w-sm") do |collapsible|
       collapsible.with_trigger do
-        tag.div(class: "lui:flex lui:items-center lui:justify-between lui:gap-4 lui:rounded-md lui:px-1") do
+        # The trigger renders inside a <button>: use phrasing content (spans), not divs or links.
+        tag.span(class: "lui:flex lui:items-center lui:justify-between lui:gap-4 lui:rounded-md lui:px-1") do
           safe_join([
             tag.span("@lightning starred 3 repositories", class: "lui:text-sm lui:font-semibold lui:text-foreground"),
             tag.span("Toggle", class: "lui:text-sm lui:text-foreground-muted")

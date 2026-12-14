@@ -42,4 +42,25 @@ class LightningUiKit::CalendarComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, 'name="event[starts_on]"'
   end
+
+  def test_day_group_is_not_a_grid_and_is_labelled_by_month
+    result = render_inline(LightningUiKit::CalendarComponent.new)
+
+    grid = result.at_css('[data-lui-calendar-target="grid"]')
+    label = result.at_css('[data-lui-calendar-target="label"]')
+    assert_equal "group", grid["role"]
+    assert_equal label["id"], grid["aria-labelledby"]
+    assert_equal "polite", label["aria-live"]
+  end
+
+  def test_month_nav_buttons_are_named_and_focusable
+    result = render_inline(LightningUiKit::CalendarComponent.new)
+
+    prev_button = result.at_css('button[aria-label="Previous month"]')
+    next_button = result.at_css('button[aria-label="Next month"]')
+    [prev_button, next_button].each do |button|
+      assert button
+      assert_includes button["class"], LightningUiKit::BaseComponent::FOCUS_RING
+    end
+  end
 end

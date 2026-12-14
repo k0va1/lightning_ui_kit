@@ -13,7 +13,7 @@
     <div class="lui:min-w-0"><%= content %></div>
   <% end %>
   <% if dismissible? %>
-    <button type="button" data-action="lui-alert#close" aria-label="Dismiss" class="<%= dismiss_button_classes %>">
+    <button type="button" data-action="lui-alert#close" aria-label="Dismiss alert" class="<%= dismiss_button_classes %>">
       <%= heroicon("x-mark", variant: :outline, options: { class: "lui:size-4" }) %>
     </button>
   <% end %>

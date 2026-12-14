@@ -37,4 +37,40 @@ class LightningUiKit::AccordionComponentTest < ViewComponent::TestCase
     assert_includes result.to_html, 'data-lui-accordion-target="content"'
     assert_includes result.to_html, 'data-lui-accordion-target="arrow"'
   end
+
+  def test_first_item_rendered_open_on_server
+    result = render_inline(LightningUiKit::AccordionComponent.new) do |accordion|
+      accordion.with_item(title: "One") { "Content 1" }
+      accordion.with_item(title: "Two") { "Content 2" }
+    end
+    triggers = result.css('[data-lui-accordion-target="trigger"]')
+    contents = result.css('[data-lui-accordion-target="content"]')
+
+    assert_equal %w[true false], triggers.map { |t| t["aria-expanded"] }
+    assert_nil contents[0]["inert"]
+    assert contents[1].key?("inert")
+    assert_includes contents[0]["class"], "lui:grid-rows-[1fr]"
+    assert_includes contents[1]["class"], "lui:grid-rows-[0fr]"
+  end
+
+  def test_all_closed_when_open_first_is_false
+    result = render_inline(LightningUiKit::AccordionComponent.new(open_first: false)) do |accordion|
+      accordion.with_item(title: "One") { "Content 1" }
+    end
+
+    assert_equal "false", result.at_css("button")["aria-expanded"]
+    assert result.at_css('[data-lui-accordion-target="content"]').key?("inert")
+  end
+
+  def test_trigger_controls_content
+    result = render_inline(LightningUiKit::AccordionComponent.new) do |accordion|
+      accordion.with_item(title: "One") { "Content 1" }
+    end
+    button = result.at_css("button")
+    content = result.at_css('[data-lui-accordion-target="content"]')
+
+    assert_equal content["id"], button["aria-controls"]
+    assert_equal button["id"], content["aria-labelledby"]
+    assert_includes button["class"], "lui:focus-visible:outline-focus"
+  end
 end

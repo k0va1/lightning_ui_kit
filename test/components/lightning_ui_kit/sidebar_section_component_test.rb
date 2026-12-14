@@ -32,4 +32,14 @@ class LightningUiKit::SidebarSectionComponentTest < ViewComponent::TestCase
     assert_includes result.to_html, "Navigation"
     assert_includes result.to_html, "Dashboard"
   end
+
+  def test_title_is_readable
+    result = render_inline(LightningUiKit::SidebarSectionComponent.new(title: "Projects"))
+    title = result.at_css("h3")
+
+    assert_includes title["class"], "lui:text-foreground-muted"
+    assert_includes title["class"], "lui:text-xs/4"
+    assert_includes title["class"], "lui:tracking-wider"
+    refute_includes title["class"], "foreground-faint"
+  end
 end

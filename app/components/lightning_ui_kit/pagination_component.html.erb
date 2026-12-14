@@ -1,7 +1,13 @@
-<%= tag.div(class: "lui:flex lui:flex-wrap lui:items-center lui:gap-2") do %>
+<%= tag.nav(class: classes, aria: {label: @label}) do %>
   <% if @with_arrows %>
-    <%= link_to(url(@current_page - 1), class: arrow_link_classes, data: data(disabled: @current_page == 1)) do %>
-      <%= heroicon("chevron-left", options: { class: "lui:w-5 lui:h-5" }) %>
+    <% if first_page? %>
+      <%= tag.span(class: arrow_link_classes, role: "link", aria: {disabled: true, label: @previous_label}) do %>
+        <%= heroicon("chevron-left", variant: :outline, options: { class: "lui:w-5 lui:h-5" }) %>
+      <% end %>
+    <% else %>
+      <%= link_to(url(@current_page - 1), class: arrow_link_classes, rel: "prev", aria: {label: @previous_label}) do %>
+        <%= heroicon("chevron-left", variant: :outline, options: { class: "lui:w-5 lui:h-5" }) %>
+      <% end %>
     <% end %>
   <% end %>
 
@@ -9,13 +15,19 @@
     <% if page == :gap %>
       <span aria-hidden="true" class="lui:min-w-10 lui:h-10 lui:sm:min-w-9 lui:sm:h-9 lui:flex lui:items-center lui:justify-center lui:text-sm/6 lui:font-semibold lui:text-foreground lui:select-none">…</span>
     <% else %>
-      <%= link_to(page, url(page), class: link_classes, data: data(active: @current_page == page)) %>
+      <%= link_to(page, url(page), class: link_classes, aria: {label: page_label(page), current: ("page" if current_page?(page))}.compact) %>
     <% end %>
   <% end %>
 
   <% if @with_arrows %>
-    <%= link_to(url(@current_page + 1), class: arrow_link_classes, data: data(disabled: @current_page == @total_pages)) do %>
-      <%= heroicon("chevron-right", options: {class: "lui:w-5 lui:h-5" }) %>
+    <% if last_page? %>
+      <%= tag.span(class: arrow_link_classes, role: "link", aria: {disabled: true, label: @next_label}) do %>
+        <%= heroicon("chevron-right", variant: :outline, options: { class: "lui:w-5 lui:h-5" }) %>
+      <% end %>
+    <% else %>
+      <%= link_to(url(@current_page + 1), class: arrow_link_classes, rel: "next", aria: {label: @next_label}) do %>
+        <%= heroicon("chevron-right", variant: :outline, options: { class: "lui:w-5 lui:h-5" }) %>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

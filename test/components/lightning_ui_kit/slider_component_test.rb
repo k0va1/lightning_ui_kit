@@ -35,4 +35,34 @@ class LightningUiKit::SliderComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, "disabled"
   end
+
+  def test_label_renders_aria_label
+    result = render_inline(LightningUiKit::SliderComponent.new(label: "Volume"))
+
+    assert_equal "Volume", result.at_css('input[type="range"]')["aria-label"]
+  end
+
+  def test_passes_through_aria_and_id
+    result = render_inline(LightningUiKit::SliderComponent.new(id: "volume", aria: {labelledby: "volume-label"}))
+    input = result.at_css('input[type="range"]')
+
+    assert_equal "volume", input["id"]
+    assert_equal "volume-label", input["aria-labelledby"]
+  end
+
+  def test_no_redundant_slider_role
+    result = render_inline(LightningUiKit::SliderComponent.new(value: 10))
+    input = result.at_css('input[type="range"]')
+
+    assert_nil input["role"]
+    assert_nil input["aria-valuenow"]
+  end
+
+  def test_hit_target_and_disabled_dimming
+    result = render_inline(LightningUiKit::SliderComponent.new)
+    classes = result.at_css('[data-controller="lui-slider"]')["class"]
+
+    assert_includes classes, "lui:h-6"
+    assert_includes classes, "lui:has-[input:disabled]:opacity-50"
+  end
 end

@@ -7,6 +7,10 @@ class LightningUiKit::NavigationMenu::ItemComponent < LightningUiKit::BaseCompon
     @options = options
   end
 
+  def content_id
+    @content_id ||= "lui-navigation-menu-content-#{object_id}"
+  end
+
   def link?
     @href.present?
   end

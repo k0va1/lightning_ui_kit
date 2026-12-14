@@ -20,6 +20,14 @@ class RadioGroupComponentPreview < Lookbook::Preview
     end
   end
 
+  def with_disabled_option
+    render LightningUiKit::RadioGroupComponent.new(name: :shipping, label: "Shipping", selected: "standard") do |group|
+      group.with_option(value: "standard", label: "Standard")
+      group.with_option(value: "express", label: "Express", disabled: true, description: "Unavailable for this address")
+      group.with_option(value: "pickup", label: "Pickup")
+    end
+  end
+
   def without_selection
     render LightningUiKit::RadioGroupComponent.new(name: :color, label: "Favorite color") do |group|
       group.with_option(value: "red", label: "Red")

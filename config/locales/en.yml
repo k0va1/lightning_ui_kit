@@ -1,3 +1,11 @@
 en:
   dropzone:
     default_message: "Drag and Drop your files here"
+  lightning_ui_kit:
+    dropzone:
+      uploading: "Uploading…"
+      uploaded: "Uploaded"
+      upload_failed: "Upload failed. Remove the file and try again."
+      remove_file: "Remove file"
+    input:
+      email_format: "Enter an email address, like name@example.com"

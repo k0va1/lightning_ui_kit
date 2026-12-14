@@ -8,10 +8,10 @@ class ToggleGroupComponentPreview < Lookbook::Preview
   end
 
   def multiple
-    render LightningUiKit::ToggleGroupComponent.new(type: :multiple, variant: :outline, value: ["bold", "italic"]) do |group|
-      group.with_item(value: "bold") { "B" }
-      group.with_item(value: "italic") { "I" }
-      group.with_item(value: "underline") { "U" }
+    render LightningUiKit::ToggleGroupComponent.new(type: :multiple, variant: :outline, value: ["bold", "italic"], aria: {label: "Text formatting"}) do |group|
+      group.with_item(value: "bold", aria: {label: "Bold"}, title: "Bold") { "B" }
+      group.with_item(value: "italic", aria: {label: "Italic"}, title: "Italic") { "I" }
+      group.with_item(value: "underline", aria: {label: "Underline"}, title: "Underline") { "U" }
     end
   end
 end

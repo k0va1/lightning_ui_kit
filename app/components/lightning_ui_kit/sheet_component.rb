@@ -35,6 +35,16 @@ class LightningUiKit::SheetComponent < LightningUiKit::BaseComponent
     "lui:opacity-0"
   end
 
+  def title_id
+    return unless @title
+
+    @title_id ||= "#{@id.presence || "lui-sheet-#{SecureRandom.hex(4)}"}-title"
+  end
+
+  def close_button_classes
+    "lui:absolute lui:end-3 lui:top-3 lui:inline-flex lui:size-8 lui:cursor-pointer lui:items-center lui:justify-center lui:rounded-md lui:text-foreground-muted lui:transition-colors lui:hover:bg-surface-hover lui:hover:text-foreground #{FOCUS_RING}"
+  end
+
   def data
     {
       controller: "lui-sheet",
@@ -50,9 +60,9 @@ class LightningUiKit::SheetComponent < LightningUiKit::BaseComponent
     when :left
       "lui:inset-y-0 lui:left-0 lui:h-full lui:w-3/4 lui:max-w-sm lui:border-r lui:border-border"
     when :top
-      "lui:inset-x-0 lui:top-0 lui:w-full lui:border-b lui:border-border"
+      "lui:inset-x-0 lui:top-0 lui:max-h-[85dvh] lui:w-full lui:border-b lui:border-border"
     when :bottom
-      "lui:inset-x-0 lui:bottom-0 lui:w-full lui:border-t lui:border-border"
+      "lui:inset-x-0 lui:bottom-0 lui:max-h-[85dvh] lui:w-full lui:border-t lui:border-border"
     else
       "lui:inset-y-0 lui:right-0 lui:h-full lui:w-3/4 lui:max-w-sm lui:border-l lui:border-border"
     end

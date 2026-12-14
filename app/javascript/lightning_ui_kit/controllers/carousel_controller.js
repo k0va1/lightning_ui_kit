@@ -39,10 +39,22 @@ export default class extends Controller {
   update() {
     this.trackTarget.style.transform = `translateX(-${this.indexValue * 100}%)`
 
+    this.slideTargets.forEach((slide, i) => {
+      // Off-screen slides must not be reachable by Tab or screen readers.
+      slide.inert = i !== this.indexValue
+    })
+
     if (this.hasDotsTarget) {
       Array.from(this.dotsTarget.children).forEach((dot, i) => {
-        dot.classList.toggle("lui:bg-interactive", i === this.indexValue)
-        dot.classList.toggle("lui:bg-border-hover", i !== this.indexValue)
+        const active = i === this.indexValue
+        const inner = dot.firstElementChild
+        inner.classList.toggle("lui:bg-surface-invert", active)
+        inner.classList.toggle("lui:bg-foreground-faint", !active)
+        if (active) {
+          dot.setAttribute("aria-current", "true")
+        } else {
+          dot.removeAttribute("aria-current")
+        }
       })
     }
 
@@ -60,7 +72,11 @@ export default class extends Controller {
       const dot = document.createElement("button")
       dot.type = "button"
       dot.setAttribute("aria-label", `Go to slide ${i + 1}`)
-      dot.className = "lui:size-2 lui:rounded-full lui:bg-border-hover lui:transition-colors lui:cursor-pointer"
+      // 24px hit target around an 8px visible dot.
+      dot.className = "lui:grid lui:size-6 lui:place-items-center lui:rounded-full lui:cursor-pointer lui:focus-visible:outline-2 lui:focus-visible:outline-offset-2 lui:focus-visible:outline-focus"
+      const inner = document.createElement("span")
+      inner.className = "lui:size-2 lui:rounded-full lui:bg-foreground-faint lui:transition-colors"
+      dot.appendChild(inner)
       dot.addEventListener("click", () => this.go(i))
       this.dotsTarget.appendChild(dot)
     })

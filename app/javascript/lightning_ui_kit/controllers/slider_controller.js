@@ -17,7 +17,6 @@ export default class extends Controller {
 
     if (this.hasFillTarget) this.fillTarget.style.width = `${percent}%`
     if (this.hasThumbTarget) this.thumbTarget.style.left = `${percent}%`
-    input.setAttribute("aria-valuenow", value)
     this.dispatch("change", { detail: { value } })
   }
 }

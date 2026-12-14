@@ -13,10 +13,11 @@ class Upload {
 
     this.directUpload.create((error, blob) => {
       if (error) {
+        console.error(`[lui-dropzone] Upload of "${this.file.name}" failed:`, error)
         const fileContainer = this.controller.filesTarget.querySelector(`#upload_${this.directUpload.id}`)
-        const status = fileContainer.querySelector("[data-lui-dropzone-target='status']")
-        status.textContent = "Failed. " + error
-        status.classList.add("lui:text-destructive-text")
+        if (!fileContainer) return
+        this.setStatus(fileContainer, this.controller.uploadFailedTextValue)
+        fileContainer.querySelector("[data-lui-dropzone-target='status']").classList.add("lui:text-destructive-text")
       } else {
         const hiddenField = document.createElement('input')
         hiddenField.setAttribute("type", "hidden");
@@ -34,9 +35,19 @@ class Upload {
     const template = this.controller.templateTarget.content.cloneNode(true)
     template.querySelector('#\\#NEW_FILE').id = `upload_${this.directUpload.id}`
     template.querySelector("[data-lui-dropzone-target='filename']").textContent = this.file.name
-    template.querySelector("[data-lui-dropzone-target='status']").textContent = "Uploading..."
+    template.querySelector("[data-lui-dropzone-target='progressbar']").setAttribute("aria-label", this.file.name)
 
     this.controller.filesTarget.appendChild(template)
+    // Set the status after insertion so the live region announces it.
+    const fileContainer = this.controller.filesTarget.querySelector(`#upload_${this.directUpload.id}`)
+    this.setStatus(fileContainer, this.controller.uploadingTextValue)
+  }
+
+  // Only write changed text: re-writing the same string makes some screen
+  // readers repeat it on every progress event.
+  setStatus(fileContainer, text) {
+    const status = fileContainer.querySelector("[data-lui-dropzone-target='status']")
+    if (status.textContent !== text) status.textContent = text
   }
 
   directUploadWillStoreFileWithXHR(request) {
@@ -45,19 +56,29 @@ class Upload {
 
   updateProgress(event) {
     const progress = ((event.loaded / event.total) * 100).toFixed(0)
-    const status = progress == 100 ? "Uploaded" : "Uploading..."
+    const status = progress == 100 ? this.controller.uploadedTextValue : this.controller.uploadingTextValue
 
     const fileContainer = this.controller.filesTarget.querySelector(`#upload_${this.directUpload.id}`)
-    fileContainer.querySelector("[data-lui-dropzone-target='status']").textContent = status
-    fileContainer.querySelector("[data-lui-dropzone-target='progressbar']").style.width = `${progress}%`
+    if (!fileContainer) return
+    this.setStatus(fileContainer, status)
+    const progressbar = fileContainer.querySelector("[data-lui-dropzone-target='progressbar']")
+    progressbar.style.width = `${progress}%`
+    progressbar.setAttribute("aria-valuenow", progress)
     fileContainer.querySelector("[data-lui-dropzone-target='percentage-progress']").textContent = `${progress}%`
   }
 }
 
 export default class extends Controller {
   static targets = ["input", "template", "files"]
+  static values = {
+    uploadingText: { type: String, default: "Uploading…" },
+    uploadedText: { type: String, default: "Uploaded" },
+    uploadFailedText: { type: String, default: "Upload failed. Remove the file and try again." }
+  }
 
-  selectFiles(_event) {
+  selectFiles(event) {
+    // Keyboard activation (Enter/Space) must not scroll the page
+    if (event?.type === "keydown") event.preventDefault()
     this.inputTarget.click()
   }
 
@@ -73,7 +94,7 @@ export default class extends Controller {
 
   removeFile(event) {
     event.preventDefault()
-    const container = event.target.closest("[data-lui-dropzone-target='file']")
-    container.remove()
+    const container = event.currentTarget.closest("[data-lui-dropzone-target='file']")
+    container?.remove()
   }
 }

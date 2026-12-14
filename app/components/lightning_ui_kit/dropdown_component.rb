@@ -8,14 +8,24 @@ class LightningUiKit::DropdownComponent < LightningUiKit::BaseComponent
     @position = position
   end
 
+  def menu_id
+    @menu_id ||= "lui-dropdown-menu-#{object_id}"
+  end
+
+  def trigger_id
+    @trigger_id ||= "lui-dropdown-trigger-#{object_id}"
+  end
+
+  # Floating UI placement for the menu panel.
+  def placement
+    (@position.to_s == "top") ? "top-start" : "bottom-start"
+  end
+
   def menu_classes
-    classes = %w[lui:hidden lui:transition lui:transform lui:p-1 lui:origin-top-left lui:absolute lui:left-0 lui:rounded-md lui:shadow-lg lui:bg-surface-secondary lui:ring-1 lui:ring-border lui:focus:outline-none lui:z-50]
-    case @position.to_s
-    when "top"
-      classes << "lui:mb-2 lui:top-auto lui:bottom-full"
-    when "bottom"
-      classes << "lui:mt-2"
-    end
-    classes.join(" ")
+    "lui:hidden lui:absolute lui:left-0 lui:top-0 lui:z-50 lui:min-w-[12rem] lui:rounded-md lui:bg-surface lui:p-1 lui:shadow-lg lui:ring-1 lui:ring-border"
+  end
+
+  def item_classes
+    "lui:block lui:cursor-pointer lui:rounded-md lui:px-4 lui:py-2 lui:text-sm/5 lui:font-medium lui:text-foreground lui:outline-hidden lui:hover:bg-surface-hover lui:focus-visible:bg-surface-hover"
   end
 end

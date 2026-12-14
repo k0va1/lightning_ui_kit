@@ -49,16 +49,23 @@ export default class extends Controller {
     this.selected = iso
     if (this.hasInputTarget) this.inputTarget.value = iso
     this.render()
+    // render() rebuilds the day buttons; keep keyboard focus on the chosen day.
+    this.gridTarget.querySelector(`[data-date="${iso}"]`)?.focus()
     this.dispatch("select", { detail: { date: iso } })
   }
 
   render() {
-    this.labelTarget.textContent = `${MONTHS[this.viewMonth]} ${this.viewYear}`
+    // The label is a live region: only touch it when the month changes so
+    // picking a day doesn't re-announce it.
+    const label = `${MONTHS[this.viewMonth]} ${this.viewYear}`
+    if (this.labelTarget.textContent !== label) this.labelTarget.textContent = label
     this.gridTarget.innerHTML = ""
 
     WEEKDAYS.forEach((weekday) => {
       const cell = document.createElement("div")
       cell.className = "lui:flex lui:h-8 lui:w-8 lui:items-center lui:justify-center lui:text-xs lui:font-normal lui:text-foreground-muted"
+      // Day buttons carry the full date (weekday included) as their name.
+      cell.setAttribute("aria-hidden", "true")
       cell.textContent = weekday
       this.gridTarget.appendChild(cell)
     })
@@ -70,6 +77,7 @@ export default class extends Controller {
     for (let i = 0; i < firstDay; i++) {
       const blank = document.createElement("div")
       blank.className = "lui:h-8 lui:w-8"
+      blank.setAttribute("aria-hidden", "true")
       this.gridTarget.appendChild(blank)
     }
 
@@ -79,6 +87,9 @@ export default class extends Controller {
       button.type = "button"
       button.dataset.date = iso
       button.textContent = day
+      button.setAttribute("aria-label", this.dateFormatter.format(new Date(this.viewYear, this.viewMonth, day)))
+      button.setAttribute("aria-pressed", iso === this.selected ? "true" : "false")
+      if (iso === todayIso) button.setAttribute("aria-current", "date")
       button.className = this.dayClasses(iso, todayIso)
       button.addEventListener("click", () => this.selectDate(iso))
       this.gridTarget.appendChild(button)
@@ -86,7 +97,7 @@ export default class extends Controller {
   }
 
   dayClasses(iso, todayIso) {
-    let classes = "lui:flex lui:h-8 lui:w-8 lui:items-center lui:justify-center lui:rounded-md lui:text-sm lui:transition-colors lui:cursor-pointer"
+    let classes = "lui:flex lui:h-8 lui:w-8 lui:items-center lui:justify-center lui:rounded-md lui:text-sm lui:transition-colors lui:cursor-pointer lui:focus-visible:outline-2 lui:focus-visible:outline-offset-2 lui:focus-visible:outline-focus"
     if (iso === this.selected) {
       classes += " lui:bg-surface-invert lui:text-foreground-invert"
     } else if (iso === todayIso) {
@@ -95,6 +106,15 @@ export default class extends Controller {
       classes += " lui:text-foreground lui:hover:bg-surface-hover"
     }
     return classes
+  }
+
+  // Accessible day names follow the page language, not the browser's.
+  get dateFormatter() {
+    if (!this._dateFormatter) {
+      const locale = this.element.closest("[lang]")?.lang || undefined
+      this._dateFormatter = new Intl.DateTimeFormat(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" })
+    }
+    return this._dateFormatter
   }
 
   toIso(date) {

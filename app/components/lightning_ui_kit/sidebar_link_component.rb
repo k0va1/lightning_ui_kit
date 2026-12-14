@@ -25,7 +25,7 @@ class LightningUiKit::SidebarLinkComponent < LightningUiKit::BaseComponent
       "lui:size-5 lui:shrink-0 lui:text-foreground-faint lui:transition-colors lui:duration-150 lui:group-hover:text-foreground-secondary"
     end
 
-    base += " lui:group-hover:animate-icon-bounce" if @animate_icon
+    base += " lui:motion-safe:group-hover:animate-icon-bounce" if @animate_icon
     base
   end
 

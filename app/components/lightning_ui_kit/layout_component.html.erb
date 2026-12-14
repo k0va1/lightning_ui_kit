@@ -34,10 +34,12 @@
       <button
         type="button"
         aria-label="Open navigation"
-        class="lui:cursor-pointer lui:relative lui:flex lui:min-w-0 lui:items-center lui:gap-3 lui:rounded-lg lui:p-2 lui:text-left lui:text-base/6 lui:font-medium lui:text-foreground lui:sm:text-sm/5 lui:hover:bg-surface-hover"
+        aria-haspopup="dialog"
+        class="<%= mobile_open_button_classes %>"
+        data-lui-layout-target="openButton"
         data-action="lui-layout#openSidebar"
       >
-        <span class="lui:absolute lui:top-1/2 lui:left-1/2 lui:size-[max(100%,2.75rem)] lui:-translate-x-1/2 lui:-translate-y-1/2 [@media(pointer:fine)]:lui:hidden" aria-hidden="true"></span>
+        <span class="lui:absolute lui:top-1/2 lui:left-1/2 lui:size-[max(100%,2.75rem)] lui:-translate-x-1/2 lui:-translate-y-1/2 lui:pointer-fine:hidden" aria-hidden="true"></span>
         <svg class="lui:size-6 lui:shrink-0 lui:fill-foreground-muted lui:sm:size-5" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M2 6.75C2 6.33579 2.33579 6 2.75 6H17.25C17.6642 6 18 6.33579 18 6.75C18 7.16421 17.6642 7.5 17.25 7.5H2.75C2.33579 7.5 2 7.16421 2 6.75ZM2 13.25C2 12.8358 2.33579 12.5 2.75 12.5H17.25C17.6642 12.5 18 12.8358 18 13.25C18 13.6642 17.6642 14 17.25 14H2.75C2.33579 14 2 13.6642 2 13.25Z"></path>
         </svg>
@@ -52,10 +54,11 @@
     </div>
   </header>
 
-  <%# Mobile Sidebar Overlay %>
-  <div
-    class="lui:group lui:fixed lui:inset-0 lui:z-50 lui:invisible lui:data-[open]:visible"
-    data-lui-layout-target="overlay"
+  <%# Mobile Sidebar (native modal dialog: inert background, Escape closes, focus is trapped) %>
+  <dialog
+    class="lui:group lui:fixed lui:inset-0 lui:m-0 lui:h-full lui:max-h-none lui:w-full lui:max-w-none lui:overflow-hidden lui:bg-transparent lui:p-0 lui:backdrop:bg-transparent"
+    aria-label="Navigation"
+    data-lui-layout-target="dialog"
   >
     <%# Backdrop %>
     <div
@@ -64,14 +67,15 @@
     ></div>
 
     <%# Mobile Sidebar Panel %>
-    <div class="lui:fixed lui:inset-y-0 lui:left-0 <%= sidebar_width_class %> lui:bg-surface-page lui:-translate-x-full lui:transition-transform lui:duration-300 lui:ease-out lui:shadow-xl lui:group-data-[open]:translate-x-0">
+    <div class="lui:fixed lui:inset-y-0 lui:left-0 lui:w-[min(20rem,85vw)] lui:bg-surface-page lui:-translate-x-full lui:transition-transform lui:duration-300 lui:ease-out lui:shadow-xl lui:group-data-[open]:translate-x-0">
       <nav class="lui:flex lui:h-full lui:min-h-0 lui:flex-col">
         <%# Close button %>
         <div class="lui:flex lui:items-center lui:justify-end lui:p-4">
           <button
             type="button"
             aria-label="Close navigation"
-            class="lui:cursor-pointer lui:rounded-lg lui:p-2 lui:hover:bg-surface-hover"
+            class="<%= mobile_close_button_classes %>"
+            data-lui-layout-target="closeButton"
             data-action="lui-layout#closeSidebar"
           >
             <svg class="lui:size-6 lui:fill-foreground-muted" viewBox="0 0 20 20" aria-hidden="true">
@@ -94,7 +98,6 @@
               <% end %>
             </div>
           <% end %>
-  
         </div>
 
         <%# Footer %>
@@ -105,7 +108,7 @@
         <% end %>
       </nav>
     </div>
-  </div>
+  </dialog>
 
   <%# Main Content Area %>
   <main class="lui:flex lui:flex-1 lui:flex-col lui:min-h-0 lui:pb-4 lui:lg:min-w-0 lui:lg:pt-4 lui:lg:pr-4 <%= main_padding_class %>">

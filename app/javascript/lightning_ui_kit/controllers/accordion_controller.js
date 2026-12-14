@@ -3,14 +3,9 @@ import { Controller } from "@hotwired/stimulus";
 export default class extends Controller {
   static targets = ["content", "item"];
   static values = {
+    // The first item is rendered open on the server; kept for compatibility.
     openFirst: { type: Boolean, default: true }
   };
-
-  connect() {
-    if (this.openFirstValue) {
-      this.openItem(this.itemTargets[0]);
-    }
-  }
 
   toggle(e) {
     e.preventDefault();
@@ -29,28 +24,37 @@ export default class extends Controller {
   }
 
   openItem(item) {
-    const content = item.querySelector("[data-lui-accordion-target=content]");
-    content.classList.remove("lui:grid-rows-[0fr]");
-    content.classList.add("lui:grid-rows-[1fr]");
-    content.classList.remove("lui:opacity-0");
-    content.classList.add("lui:opacity-100");
-    const arrow = item.querySelector("[data-lui-accordion-target=arrow]");
-    arrow.classList.add("lui:rotate-180");
+    const content = this.contentFor(item);
+    content.classList.remove("lui:grid-rows-[0fr]", "lui:opacity-0");
+    content.classList.add("lui:grid-rows-[1fr]", "lui:opacity-100");
+    content.removeAttribute("inert");
+    this.triggerFor(item)?.setAttribute("aria-expanded", "true");
+    this.arrowFor(item)?.classList.add("lui:rotate-180");
   }
 
   closeItem(item) {
-    const content = item.querySelector("[data-lui-accordion-target=content]");
-    content.classList.remove("lui:grid-rows-[1fr]");
-    content.classList.add("lui:grid-rows-[0fr]");
-    content.classList.remove("lui:opacity-100");
-    content.classList.add("lui:opacity-0");
-    const arrow = item.querySelector("[data-lui-accordion-target=arrow]");
-    arrow.classList.remove("lui:rotate-180");
+    const content = this.contentFor(item);
+    content.classList.remove("lui:grid-rows-[1fr]", "lui:opacity-100");
+    content.classList.add("lui:grid-rows-[0fr]", "lui:opacity-0");
+    // Collapsed content stays in the DOM; `inert` keeps its links out of the tab order.
+    content.setAttribute("inert", "");
+    this.triggerFor(item)?.setAttribute("aria-expanded", "false");
+    this.arrowFor(item)?.classList.remove("lui:rotate-180");
   }
 
   isOpen(item) {
-    const content = item.querySelector("[data-lui-accordion-target=content]");
-    return content.classList.contains("lui:grid-rows-[1fr]");
+    return this.contentFor(item).classList.contains("lui:grid-rows-[1fr]");
+  }
+
+  contentFor(item) {
+    return item.querySelector("[data-lui-accordion-target=content]");
+  }
+
+  triggerFor(item) {
+    return item.querySelector("[data-lui-accordion-target=trigger]");
+  }
+
+  arrowFor(item) {
+    return item.querySelector("[data-lui-accordion-target=arrow]");
   }
 }
-

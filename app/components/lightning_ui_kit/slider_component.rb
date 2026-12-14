@@ -1,6 +1,7 @@
 class LightningUiKit::SliderComponent < LightningUiKit::BaseComponent
-  def initialize(name: nil, min: 0, max: 100, step: 1, value: nil, disabled: false, form: nil, **options)
+  def initialize(name: nil, min: 0, max: 100, step: 1, value: nil, disabled: false, form: nil, label: nil, **options)
     @name = name
+    @label = label
     @min = min
     @max = max
     @step = step
@@ -27,9 +28,17 @@ class LightningUiKit::SliderComponent < LightningUiKit::BaseComponent
 
   def classes
     merge_classes([
-      "lui:relative lui:flex lui:h-5 lui:w-full lui:touch-none lui:select-none lui:items-center",
+      "lui:group lui:relative lui:flex lui:h-6 lui:w-full lui:touch-none lui:select-none lui:items-center lui:has-[input:disabled]:opacity-50",
       @options[:class]
     ].compact.join(" "))
+  end
+
+  def input_id
+    @options[:id]
+  end
+
+  def input_aria
+    {label: @label}.merge(@options[:aria] || {}).compact
   end
 
   def fill_style

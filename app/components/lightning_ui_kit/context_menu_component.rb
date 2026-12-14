@@ -6,9 +6,13 @@ class LightningUiKit::ContextMenuComponent < LightningUiKit::BaseComponent
     @options = options
   end
 
+  def content_id
+    @content_id ||= "lui-context-menu-#{object_id}"
+  end
+
   def trigger_classes
     merge_classes([
-      "lui:flex lui:min-h-[8rem] lui:w-full lui:items-center lui:justify-center lui:rounded-md lui:border lui:border-dashed lui:border-border lui:text-sm lui:text-foreground-muted lui:select-none",
+      "lui:flex lui:min-h-[8rem] lui:w-full lui:items-center lui:justify-center lui:rounded-md lui:border lui:border-dashed lui:border-border lui:text-sm lui:text-foreground-muted lui:select-none #{FOCUS_RING}",
       @options[:class]
     ].compact.join(" "))
   end
@@ -18,7 +22,7 @@ class LightningUiKit::ContextMenuComponent < LightningUiKit::BaseComponent
   end
 
   def item_classes
-    "lui:flex lui:cursor-pointer lui:items-center lui:gap-2 lui:rounded-sm lui:px-2 lui:py-1.5 lui:text-sm lui:text-foreground lui:outline-none lui:hover:bg-surface-hover lui:focus:bg-surface-hover"
+    "lui:flex lui:cursor-pointer lui:items-center lui:gap-2 lui:rounded-sm lui:px-2 lui:py-1.5 lui:text-sm lui:text-foreground lui:outline-hidden lui:hover:bg-surface-hover lui:focus-visible:bg-surface-hover"
   end
 
   def data

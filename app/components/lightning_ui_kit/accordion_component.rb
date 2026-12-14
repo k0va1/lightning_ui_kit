@@ -6,6 +6,10 @@ class LightningUiKit::AccordionComponent < LightningUiKit::BaseComponent
     @options = options
   end
 
+  def before_render
+    items.first&.open! if @open_first
+  end
+
   def classes
     merge_classes([
       "lui:divide-y lui:divide-border",

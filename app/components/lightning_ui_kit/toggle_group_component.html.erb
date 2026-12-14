@@ -1,15 +1,19 @@
-<%= tag.div(class: classes, data: data, role: "group") do %>
+<%= tag.div(class: classes, data: data, role: "group", aria: @options[:aria]) do %>
   <% items.each do |item| %>
-    <button
-      type="button"
-      class="<%= item_classes %>"
-      data-lui-toggle-group-target="item"
-      data-value="<%= item.value %>"
-      data-state="<%= state(item.value) %>"
-      aria-pressed="<%= selected?(item.value) %>"
-      data-action="click->lui-toggle-group#toggle"
-    >
+    <%= tag.button(
+      **item.html_attributes,
+      type: "button",
+      class: merge_classes([item_classes, item.item_class].compact.join(" ")),
+      disabled: item.disabled?,
+      data: item.item_data.merge(
+        lui_toggle_group_target: "item",
+        value: item.value,
+        state: state(item.value),
+        action: "click->lui-toggle-group#toggle"
+      ),
+      aria: item.item_aria.merge(pressed: selected?(item.value).to_s)
+    ) do %>
       <%= item %>
-    </button>
+    <% end %>
   <% end %>
 <% end %>

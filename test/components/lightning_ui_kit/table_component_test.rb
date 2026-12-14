@@ -265,4 +265,68 @@ class LightningUiKit::TableComponentTest < ViewComponent::TestCase
 
     assert_equal "4", result.css("tbody td").first["colspan"]
   end
+
+  def test_row_checkboxes_are_numbered_by_default
+    result = render_inline(LightningUiKit::TableComponent.new(data: sample_data, selectable: true)) do |table|
+      table.with_column("Name") { |row| row.name }
+    end
+
+    labels = result.css("tbody input[type=checkbox]").map { |checkbox| checkbox["aria-label"] }
+    assert_equal ["Select row 1", "Select row 2"], labels
+  end
+
+  def test_row_checkboxes_use_row_label
+    result = render_inline(LightningUiKit::TableComponent.new(data: sample_data, selectable: true, row_label: :name)) do |table|
+      table.with_column("Name") { |row| row.name }
+    end
+
+    labels = result.css("tbody input[type=checkbox]").map { |checkbox| checkbox["aria-label"] }
+    assert_equal ["Select John", "Select Jane"], labels
+  end
+
+  def test_row_label_accepts_proc
+    result = render_inline(LightningUiKit::TableComponent.new(data: sample_data, selectable: true, row_label: ->(row) { row.email })) do |table|
+      table.with_column("Name") { |row| row.name }
+    end
+
+    assert_equal "Select john@example.com", result.css("tbody input[type=checkbox]").first["aria-label"]
+  end
+
+  def test_actions_column_is_sticky_and_opaque
+    result = render_inline(LightningUiKit::TableComponent.new(data: sample_data, selectable: true)) do |table|
+      table.with_column("Name") { |row| row.name }
+      table.with_action { |row| "Edit" }
+    end
+
+    header = result.css("thead th").last
+    cell = result.css("tbody td").last
+    [header, cell].each do |node|
+      assert_includes node["class"], "lui:sticky"
+      assert_includes node["class"], "lui:end-0"
+      assert_includes node["class"], "lui:bg-surface"
+    end
+    assert_includes cell["class"], "lui:group-hover:bg-[linear-gradient("
+    assert_includes cell["class"], "lui:group-data-selected:bg-[linear-gradient("
+  end
+
+  def test_actions_cell_has_no_hover_tint_on_static_rows
+    result = render_inline(LightningUiKit::TableComponent.new(data: sample_data)) do |table|
+      table.with_column("Name") { |row| row.name }
+      table.with_action { |row| "Edit" }
+    end
+
+    refute_includes result.css("tbody td").last["class"], "lui:group-hover:"
+  end
+
+  def test_bulk_actions_bar_grows_to_fit_wrapped_actions
+    result = render_inline(LightningUiKit::TableComponent.new(data: sample_data, selectable: true)) do |table|
+      table.with_column("Name") { |row| row.name }
+      table.with_bulk_actions { "Delete selected" }
+    end
+
+    bar_classes = result.css("[data-lui-table-target=bulkBar]").first["class"]
+    assert_includes bar_classes, "lui:min-h-[calc(2.5rem+1px)]"
+    assert_includes bar_classes, "lui:flex-wrap"
+    refute_includes bar_classes, "lui:h-[calc(2.5rem+1px)]"
+  end
 end

@@ -23,6 +23,8 @@ class LightningUiKit::ComboboxComponent < LightningUiKit::BaseComponent
     collection: nil,
     label_method: :to_s,
     value_method: :id,
+    empty_text: "No results",
+    error_text: "Couldn't load options. Check your connection and try again.",
     **options_hash
   )
     @form = form
@@ -35,6 +37,8 @@ class LightningUiKit::ComboboxComponent < LightningUiKit::BaseComponent
     @url = url
     @min_chars = min_chars
     @debounce = debounce
+    @empty_text = empty_text
+    @error_text = error_text
     @options_hash = options_hash
 
     @association = association
@@ -55,6 +59,14 @@ class LightningUiKit::ComboboxComponent < LightningUiKit::BaseComponent
       @options = options
       @selected = selected
     end
+  end
+
+  attr_reader :empty_text, :error_text
+
+  # Unique per instance so several comboboxes on one page don't collide.
+  # Options get ids "<listbox_id>-option-<index>" from the Stimulus controller.
+  def listbox_id
+    @listbox_id ||= "lui-combobox-#{object_id}-listbox"
   end
 
   def classes

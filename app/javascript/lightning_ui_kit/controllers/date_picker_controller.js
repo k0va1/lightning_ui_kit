@@ -39,6 +39,8 @@ export default class extends Controller {
     this.labelTarget.textContent = this.format(iso)
     this.labelTarget.classList.remove("lui:text-foreground-muted")
     this.close()
+    // The focused day button is now hidden; hand focus back to the trigger.
+    this.triggerTarget.focus()
   }
 
   format(iso) {

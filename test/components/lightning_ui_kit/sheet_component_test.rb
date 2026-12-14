@@ -20,7 +20,7 @@ class LightningUiKit::SheetComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-sheet"'
-    assert_includes result.to_html, "click->lui-sheet#open"
+    assert_includes data_actions(result), "click->lui-sheet#open"
   end
 
   def test_right_side_by_default

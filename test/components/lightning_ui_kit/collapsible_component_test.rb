@@ -18,7 +18,7 @@ class LightningUiKit::CollapsibleComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-collapsible"'
-    assert_includes result.to_html, "click->lui-collapsible#toggle"
+    assert_includes data_actions(result), "click->lui-collapsible#toggle"
   end
 
   def test_closed_by_default

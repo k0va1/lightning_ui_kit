@@ -39,7 +39,7 @@ class LightningUiKit::ModalComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, "Open it"
-    assert_includes result.to_html, "click->lui-modal#open"
+    assert_includes data_actions(result), "click->lui-modal#open"
   end
 
   def test_alert_variant_uses_alertdialog_role_and_blocks_dismiss
@@ -59,8 +59,8 @@ class LightningUiKit::ModalComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, "Yes do it"
     assert_includes result.to_html, "Nope"
-    assert_includes result.to_html, "click->lui-modal#confirm"
-    assert_includes result.to_html, "click->lui-modal#close"
+    assert_includes data_actions(result), "click->lui-modal#confirm"
+    assert_includes data_actions(result), "click->lui-modal#close"
   end
 
   def test_alert_custom_confirm_slot_replaces_default
@@ -69,7 +69,7 @@ class LightningUiKit::ModalComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, "custom"
-    refute_includes result.to_html, "click->lui-modal#confirm"
+    refute_includes data_actions(result), "click->lui-modal#confirm"
   end
 
   def test_unknown_variant_falls_back_to_default

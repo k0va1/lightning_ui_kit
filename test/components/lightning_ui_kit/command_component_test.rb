@@ -27,7 +27,7 @@ class LightningUiKit::CommandComponentTest < ViewComponent::TestCase
       command.with_item(value: "a") { "One" }
     end
 
-    assert_includes result.to_html, "input->lui-command#filter"
+    assert_includes data_actions(result), "input->lui-command#filter"
   end
 
   def test_default_empty_text

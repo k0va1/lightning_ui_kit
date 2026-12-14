@@ -18,8 +18,8 @@ class LightningUiKit::CarouselComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-carousel"'
-    assert_includes result.to_html, "click->lui-carousel#prev"
-    assert_includes result.to_html, "click->lui-carousel#next"
+    assert_includes data_actions(result), "click->lui-carousel#prev"
+    assert_includes data_actions(result), "click->lui-carousel#next"
   end
 
   def test_loop_value
@@ -35,7 +35,7 @@ class LightningUiKit::CarouselComponentTest < ViewComponent::TestCase
       carousel.with_slide { "x" }
     end
 
-    refute_includes result.to_html, "click->lui-carousel#next"
+    refute_includes data_actions(result), "click->lui-carousel#next"
     refute_includes result.to_html, 'data-lui-carousel-target="dots"'
   end
 

@@ -6,7 +6,7 @@ class LightningUiKit::DatePickerComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, 'data-controller="lui-date-picker"'
     assert_includes result.to_html, 'data-controller="lui-calendar"'
-    assert_includes result.to_html, "click->lui-date-picker#toggle"
+    assert_includes data_actions(result), "click->lui-date-picker#toggle"
   end
 
   def test_placeholder_when_empty
@@ -31,6 +31,6 @@ class LightningUiKit::DatePickerComponentTest < ViewComponent::TestCase
   def test_listens_for_calendar_select
     result = render_inline(LightningUiKit::DatePickerComponent.new(name: :due_on))
 
-    assert_includes result.to_html, "lui-calendar:select->lui-date-picker#onSelect"
+    assert_includes data_actions(result), "lui-calendar:select->lui-date-picker#onSelect"
   end
 end

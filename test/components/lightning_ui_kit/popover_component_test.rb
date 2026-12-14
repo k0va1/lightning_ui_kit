@@ -18,7 +18,7 @@ class LightningUiKit::PopoverComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-popover"'
-    assert_includes result.to_html, "click->lui-popover#toggle"
+    assert_includes data_actions(result), "click->lui-popover#toggle"
   end
 
   def test_content_hidden_by_default
@@ -66,6 +66,6 @@ class LightningUiKit::PopoverComponentTest < ViewComponent::TestCase
       popover.with_body { "b" }
     end
 
-    assert_includes result.to_html, "keydown.esc@window->lui-popover#closeOnEscape"
+    assert_includes data_actions(result), "keydown.esc@window->lui-popover#closeOnEscape"
   end
 end

@@ -26,7 +26,7 @@ class LightningUiKit::MenubarComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-menubar"'
-    assert_includes result.to_html, "click->lui-menubar#toggle"
+    assert_includes data_actions(result), "click->lui-menubar#toggle"
   end
 
   def test_menu_content_hidden_by_default

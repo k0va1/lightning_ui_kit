@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.1](https://github.com/k0va1/lightning_ui_kit/compare/v0.5.0...v0.5.1) (2026-12-14)
+
+
+### Features
+
+* accessibility, contrast and motion pass across the kit ([#105](https://github.com/k0va1/lightning_ui_kit/issues/105)) ([ad6cad3](https://github.com/k0va1/lightning_ui_kit/commit/ad6cad3810c33eb7e473bcf8b213c5229df5cf43))
+
+
+### Bug Fixes
+
+* **text:** give the default size a real font-size class ([#115](https://github.com/k0va1/lightning_ui_kit/issues/115)) ([d10d7ba](https://github.com/k0va1/lightning_ui_kit/commit/d10d7ba852f3b99d8268f553b4ec491e3229eb8b)), closes [#110](https://github.com/k0va1/lightning_ui_kit/issues/110)
+
 ## [0.5.0](https://github.com/k0va1/lightning_ui_kit/compare/v0.4.2...v0.5.0) (2026-10-02)
 
 

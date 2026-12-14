@@ -19,7 +19,7 @@ class LightningUiKit::NavigationMenuComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-navigation-menu"'
-    assert_includes result.to_html, "mouseenter->lui-navigation-menu#open"
+    assert_includes data_actions(result), "mouseenter->lui-navigation-menu#open"
   end
 
   def test_link_item_has_no_dropdown_content

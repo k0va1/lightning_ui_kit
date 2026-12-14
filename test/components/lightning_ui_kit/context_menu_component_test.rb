@@ -20,7 +20,7 @@ class LightningUiKit::ContextMenuComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-context-menu"'
-    assert_includes result.to_html, "contextmenu->lui-context-menu#open"
+    assert_includes data_actions(result), "contextmenu->lui-context-menu#open"
   end
 
   def test_content_hidden_by_default

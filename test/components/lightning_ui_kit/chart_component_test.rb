@@ -61,7 +61,7 @@ class LightningUiKit::ChartComponentTest < ViewComponent::TestCase
     assert_includes result.to_html, 'data-lui-chart-target="tooltip"'
     # One hover column per data point, each carrying a JSON payload.
     assert_equal 2, result.css('rect[data-role="column"]').size
-    assert_includes result.to_html, "mouseenter->lui-chart#show"
+    assert_includes data_actions(result), "mouseenter->lui-chart#show"
   end
 
   def test_hover_column_payload_contains_series_values

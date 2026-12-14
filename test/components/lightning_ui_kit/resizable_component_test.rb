@@ -19,7 +19,7 @@ class LightningUiKit::ResizableComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-resizable"'
-    assert_includes result.to_html, "pointerdown->lui-resizable#start"
+    assert_includes data_actions(result), "pointerdown->lui-resizable#start"
   end
 
   def test_horizontal_by_default

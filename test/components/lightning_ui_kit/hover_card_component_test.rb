@@ -18,7 +18,7 @@ class LightningUiKit::HoverCardComponentTest < ViewComponent::TestCase
     end
 
     assert_includes result.to_html, 'data-controller="lui-hover-card"'
-    assert_includes result.to_html, "mouseenter->lui-hover-card#open"
+    assert_includes data_actions(result), "mouseenter->lui-hover-card#open"
   end
 
   def test_content_hidden_by_default

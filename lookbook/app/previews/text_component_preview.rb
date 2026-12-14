@@ -16,6 +16,10 @@ class TextComponentPreview < Lookbook::Preview
     render LightningUiKit::TextComponent.new.with_content("Hello, world!")
   end
 
+  def large
+    render LightningUiKit::TextComponent.new(size: :lg).with_content("Hello, world!")
+  end
+
   def xl
     render LightningUiKit::TextComponent.new(size: :xl).with_content("Hello, world!")
   end

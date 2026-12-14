@@ -89,7 +89,7 @@ application.register(`${namespace}-example`, ExampleController)
 - **ToggleGroupComponent** - `type: :single/:multiple`, `variant:`, `size:`, `value:`, `aria:` with item slots (`value:`, `disabled:`, `aria:`, `title:`, `class:`, `data:`) — grouped toggle buttons
 
 ### Display Components
-- **TextComponent** - `size: :sm/:md/:lg`
+- **TextComponent** - `size: :xs/:sm/:md/:lg/:xl` (default `:md`, the body size `text-base`; unknown sizes fall back to `:md`)
 - **BadgeComponent** - `style: :default/:success/:warning/:error`, progress indicator support
 - **AvatarComponent** - `src:`, `initials:`, `size: :sm/:md/:lg`, `square:`
 - **AlertComponent** - `type: :info/:error/:success/:warning`, optional `title:` for banner-style layout, with footer slot. `dismissible:` adds a close button on the right; `autodismiss:` fades the alert out after `dismiss_after:` ms (default 5000), holding while hovered or focused

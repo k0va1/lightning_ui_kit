@@ -1,10 +1,27 @@
-<div class="lui:relative" data-lui-menubar-target="menu" data-action="mouseenter->lui-menubar#onHover">
-  <button type="button" class="<%= trigger_classes %>" data-lui-menubar-target="trigger" data-action="click->lui-menubar#toggle">
+<div class="lui:relative" role="none" data-lui-menubar-target="menu" data-action="mouseenter->lui-menubar#onHover">
+  <button
+    type="button"
+    id="<%= trigger_id %>"
+    role="menuitem"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="<%= content_id %>"
+    class="<%= trigger_classes %>"
+    data-lui-menubar-target="trigger"
+    data-action="click->lui-menubar#toggle keydown->lui-menubar#triggerKeydown"
+  >
     <%= title %>
   </button>
-  <div class="<%= content_classes %>" data-lui-menubar-target="content" role="menu">
+  <div
+    id="<%= content_id %>"
+    role="menu"
+    aria-labelledby="<%= trigger_id %>"
+    class="<%= content_classes %>"
+    data-lui-menubar-target="content"
+    data-action="keydown->lui-menubar#contentKeydown"
+  >
     <% items.each do |item| %>
-      <div role="menuitem" class="<%= item_classes %>" data-action="click->lui-menubar#closeAll">
+      <div role="menuitem" tabindex="-1" class="<%= item_classes %>" data-action="click->lui-menubar#select">
         <%= item %>
       </div>
     <% end %>

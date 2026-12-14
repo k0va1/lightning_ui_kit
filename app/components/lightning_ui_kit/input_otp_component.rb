@@ -28,7 +28,7 @@ class LightningUiKit::InputOtpComponent < LightningUiKit::BaseComponent
   end
 
   def slot_classes
-    "lui:size-10 lui:rounded-md lui:border lui:border-border lui:bg-surface-input lui:text-center lui:text-base lui:font-medium lui:text-foreground lui:outline-none lui:transition-colors lui:focus:border-interactive lui:focus:ring-2 lui:focus:ring-focus/40"
+    "lui:size-10 lui:rounded-md lui:border lui:border-border-input lui:bg-surface-input lui:text-center lui:text-base lui:font-medium lui:text-foreground lui:outline-none lui:transition-colors lui:focus:border-border-invert lui:focus:ring-2 lui:focus:ring-focus/40"
   end
 
   def data

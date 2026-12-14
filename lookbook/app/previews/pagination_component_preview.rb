@@ -8,6 +8,15 @@ class PaginationComponentPreview < Lookbook::Preview
     )
   end
 
+  def first_page_with_arrows
+    render LightningUiKit::PaginationComponent.new(
+      current_page: 1,
+      total_pages: 10,
+      with_arrows: true,
+      path: "/tasks"
+    )
+  end
+
   def with_arrows
     render LightningUiKit::PaginationComponent.new(
       current_page: 6,

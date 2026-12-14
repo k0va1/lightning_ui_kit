@@ -5,7 +5,7 @@ export default class extends Controller {
 
   select(event) {
     const option = event.currentTarget;
-    if (option.dataset.disabled !== undefined) return;
+    if (this.isDisabled(option)) return;
 
     this.activate(option);
   }
@@ -28,7 +28,7 @@ export default class extends Controller {
       case " ":
       case "Enter":
         event.preventDefault();
-        this.activate(event.currentTarget);
+        if (!this.isDisabled(event.currentTarget)) this.activate(event.currentTarget);
         return;
       default:
         return;
@@ -58,13 +58,17 @@ export default class extends Controller {
     this.fieldTarget.value = value;
   }
 
+  isDisabled(option) {
+    return option.dataset.disabled !== undefined;
+  }
+
   nextEnabledIndex(currentIndex, direction) {
     const length = this.optionTargets.length;
     let index = currentIndex;
 
     for (let i = 0; i < length; i++) {
       index = (index + direction + length) % length;
-      if (this.optionTargets[index].dataset.disabled === undefined) {
+      if (!this.isDisabled(this.optionTargets[index])) {
         return index;
       }
     }

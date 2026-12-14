@@ -13,8 +13,9 @@ class LightningUiKit::ToggleComponent < LightningUiKit::BaseComponent
   def classes
     base = "lui:inline-flex lui:items-center lui:justify-center lui:gap-2 lui:rounded-md lui:text-sm lui:font-medium lui:whitespace-nowrap lui:cursor-pointer lui:select-none lui:transition-colors " \
       "lui:text-foreground-muted lui:hover:bg-surface-hover lui:hover:text-foreground " \
-      "lui:data-[state=on]:bg-surface-hover lui:data-[state=on]:text-foreground " \
-      "lui:focus-visible:outline-2 lui:focus-visible:outline-offset-2 lui:focus-visible:outline-focus " \
+      "lui:data-[state=on]:bg-surface-invert lui:data-[state=on]:text-foreground-invert " \
+      "lui:data-[state=on]:hover:bg-surface-invert/90 lui:data-[state=on]:hover:text-foreground-invert " \
+      "#{FOCUS_RING} " \
       "lui:disabled:pointer-events-none lui:disabled:opacity-50"
     merge_classes([base, variant_classes, size_classes, @options[:class]].compact.join(" "))
   end
@@ -28,6 +29,16 @@ class LightningUiKit::ToggleComponent < LightningUiKit::BaseComponent
   end
 
   attr_reader :pressed
+
+  # Extra HTML attributes (aria:, title:, id:, ...) passed through to the <button>.
+  # aria-pressed is always driven by `pressed:`.
+  def html_attributes
+    @options.except(:class, :data, :aria)
+  end
+
+  def aria
+    (@options[:aria] || {}).merge(pressed: @pressed.to_s)
+  end
 
   def data
     {

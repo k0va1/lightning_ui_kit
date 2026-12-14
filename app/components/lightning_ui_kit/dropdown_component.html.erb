@@ -1,5 +1,18 @@
-<div data-controller="lui-dropdown" class="lui:relative">
-  <button type="button" data-action="lui-dropdown#toggle click@window->lui-dropdown#hide" class="lui:flex lui:items-center lui:justify-between lui:cursor-pointer lui:w-full lui:text-sm/6 lui:font-medium lui:text-foreground-secondary lui:hover:text-foreground">
+<div
+  data-controller="lui-dropdown"
+  data-lui-dropdown-placement-value="<%= placement %>"
+  class="lui:relative"
+>
+  <button
+    type="button"
+    id="<%= trigger_id %>"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="<%= menu_id %>"
+    data-lui-dropdown-target="trigger"
+    data-action="lui-dropdown#toggle keydown->lui-dropdown#triggerKeydown click@window->lui-dropdown#hide"
+    class="lui:flex lui:items-center lui:justify-between lui:cursor-pointer lui:w-full lui:text-sm/6 lui:font-medium lui:text-foreground-secondary lui:hover:text-foreground"
+  >
     <% if trigger? %>
       <%= trigger %>
     <% else %>
@@ -19,15 +32,15 @@
   </button>
 
   <div
+    id="<%= menu_id %>"
+    role="menu"
+    aria-labelledby="<%= trigger_id %>"
     data-lui-dropdown-target="menu"
-    class="<%=menu_classes %>"
-    data-transition-enter-from="opacity-0 scale-95"
-    data-transition-enter-to="opacity-100 scale-100"
-    data-transition-leave-from="opacity-100 scale-100"
-    data-transition-leave-to="opacity-0 scale-95"
-    >
+    data-action="keydown->lui-dropdown#menuKeydown"
+    class="<%= menu_classes %>"
+  >
     <% items.each do |item| %>
-      <div class="lui:px-4 lui:py-2 lui:text-sm/5 lui:font-medium lui:text-foreground lui:hover:bg-surface-hover lui:rounded-md">
+      <div role="menuitem" tabindex="-1" class="<%= item_classes %>" data-action="click->lui-dropdown#select">
         <%= item %>
       </div>
     <% end %>

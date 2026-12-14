@@ -5,7 +5,8 @@ export default class extends Controller {
   static values = {
     direction: { type: String, default: "horizontal" },
     min: { type: Number, default: 10 },
-    max: { type: Number, default: 90 }
+    max: { type: Number, default: 90 },
+    step: { type: Number, default: 5 }
   }
 
   connect() {
@@ -37,8 +38,42 @@ export default class extends Controller {
       percent = ((event.clientX - rect.left) / rect.width) * 100
     }
 
+    this.resize(percent)
+  }
+
+  keydown(event) {
+    const vertical = this.directionValue === "vertical"
+    const decrease = vertical ? "ArrowUp" : "ArrowLeft"
+    const increase = vertical ? "ArrowDown" : "ArrowRight"
+
+    switch (event.key) {
+      case decrease:
+        this.resize(this.percent - this.stepValue)
+        break
+      case increase:
+        this.resize(this.percent + this.stepValue)
+        break
+      case "Home":
+        this.resize(this.minValue)
+        break
+      case "End":
+        this.resize(this.maxValue)
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+  }
+
+  resize(percent) {
     percent = Math.max(this.minValue, Math.min(this.maxValue, percent))
     this.panelOneTarget.style.flexBasis = `${percent}%`
+    this.handleTarget.setAttribute("aria-valuenow", Math.round(percent))
+  }
+
+  get percent() {
+    const basis = parseFloat(this.panelOneTarget.style.flexBasis)
+    return Number.isNaN(basis) ? 50 : basis
   }
 
   stop() {

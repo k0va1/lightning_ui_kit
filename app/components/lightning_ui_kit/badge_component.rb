@@ -13,7 +13,7 @@ class LightningUiKit::BadgeComponent < LightningUiKit::BaseComponent
     when :error
       "lui:bg-destructive/15 lui:text-destructive-text"
     else
-      "lui:bg-foreground-faint/20 lui:text-foreground-muted"
+      "lui:bg-foreground-faint/20 lui:text-foreground-secondary"
     end
     [defalt_classes, status_classes].join(" ")
   end
@@ -34,21 +34,21 @@ class LightningUiKit::BadgeComponent < LightningUiKit::BaseComponent
     when :incomplete
       case @status
       when :error
-        "lui:bg-transparent lui:border-foreground-invert"
+        "lui:bg-transparent lui:border-destructive"
       else
         "lui:bg-transparent lui:border-foreground-faint"
       end
     when :partialy_complete
       partialy_complete_classes = "lui:relative lui:after:w-[3.75px] lui:after:h-[8.2px]\
        lui:after:border-transparent lui:after:border-[1px] lui:after:-rotate-45 lui:after:absolute lui:after:-top-[1px]\
-       lui:after:left-[1px] lui:after:margin-0 lui:after-margin-y-[1px]"
+       lui:after:left-[1px] lui:after:m-0"
       case @status
       when :success
         "#{partialy_complete_classes} lui:border-success-indicator lui:after:border-l-success-indicator lui:after:border-r-success-indicator"
       when :warning
         "#{partialy_complete_classes} lui:border-warning-indicator lui:after:border-l-warning-indicator lui:after:border-r-warning-indicator"
       when :error
-        "#{partialy_complete_classes} lui:border-foreground-invert lui:after:border-l-foreground-invert lui:after:border-r-foreground-invert"
+        "#{partialy_complete_classes} lui:border-destructive lui:after:border-l-destructive lui:after:border-r-destructive"
       else
         "#{partialy_complete_classes} lui:border-foreground-faint lui:after:border-l-foreground-faint lui:after:border-r-foreground-faint"
       end
@@ -61,6 +61,6 @@ class LightningUiKit::BadgeComponent < LightningUiKit::BaseComponent
   end
 
   def defalt_classes
-    "lui:relative lui:inline-flex lui:items-center lui:relative lui:gap-x-1.5 lui:rounded-[10px] lui:px-2.5 lui:py-1 lui:text-sm lui:font-medium lui:sm:text-xs lui:forced-colors:outline"
+    "lui:relative lui:inline-flex lui:items-center lui:gap-x-1.5 lui:rounded-[10px] lui:px-2.5 lui:py-1 lui:text-sm lui:font-medium lui:sm:text-xs lui:forced-colors:outline"
   end
 end

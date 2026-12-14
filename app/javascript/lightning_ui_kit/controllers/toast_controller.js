@@ -9,12 +9,6 @@ export default class extends Controller {
   }
 
   connect () {
-    if (this.autodismissValue) {
-      setTimeout(() => {
-        this.close()
-      }, this.dismissAfterValue)
-    }
-
     useTransition(this, {
       element: this.toastTarget,
       enterActive: 'lui:transition lui:ease-in-out lui:duration-150',
@@ -26,9 +20,43 @@ export default class extends Controller {
       hiddenClass: "lui:hidden",
       transitioned: true,
     });
+
+    this.scheduleDismiss()
+  }
+
+  disconnect () {
+    this.cancelDismiss()
+  }
+
+  // Hover / focus holds the toast open; leaving restarts the full timer.
+  pause () {
+    this.cancelDismiss()
+  }
+
+  resume (event) {
+    const toast = event?.currentTarget
+    if (toast) {
+      // Stay paused while the toast is still hovered or still holds focus.
+      if (event.type === "focusout" && (toast.contains(event.relatedTarget) || toast.matches(":hover"))) return
+      if (event.type === "mouseleave" && toast.contains(document.activeElement)) return
+    }
+    this.scheduleDismiss()
+  }
+
+  scheduleDismiss () {
+    if (!this.autodismissValue || this.closed) return
+    this.cancelDismiss()
+    this.timeout = setTimeout(() => this.close(), this.dismissAfterValue)
+  }
+
+  cancelDismiss () {
+    if (this.timeout) clearTimeout(this.timeout)
+    this.timeout = null
   }
 
   close () {
+    this.cancelDismiss()
+    this.closed = true
     this.leave();
   }
 }

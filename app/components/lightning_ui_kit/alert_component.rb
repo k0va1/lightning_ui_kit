@@ -29,7 +29,7 @@ class LightningUiKit::AlertComponent < LightningUiKit::BaseComponent
   end
 
   def dismiss_button_classes
-    base = "lui:cursor-pointer lui:rounded-md lui:p-1 lui:text-foreground-muted lui:transition-colors lui:hover:text-foreground"
+    base = "lui:cursor-pointer lui:rounded-md lui:p-1 lui:text-foreground-muted lui:transition-colors lui:hover:text-foreground #{FOCUS_RING}"
     @title ? "lui:absolute lui:right-3 lui:top-3 #{base}" : "lui:ms-auto lui:-my-1 lui:-me-1.5 lui:shrink-0 #{base}"
   end
 
@@ -39,7 +39,7 @@ class LightningUiKit::AlertComponent < LightningUiKit::BaseComponent
 
   def icon
     case @type
-    when :error then "exclamation-triangle"
+    when :error then "x-circle"
     when :success then "check-circle"
     when :warning then "exclamation-triangle"
     else "information-circle"

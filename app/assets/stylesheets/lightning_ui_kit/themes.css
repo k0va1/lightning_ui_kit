@@ -25,12 +25,17 @@
   --lui-theme-surface-invert: oklch(0.21 0.006 285.885);
   --lui-theme-surface-overlay: oklch(0.141 0.005 285.823 / 25%);
   --lui-theme-surface-hover: oklch(0.141 0.005 285.823 / 5%);
+  --lui-theme-surface-aside: oklch(0.985 0 0 / 70%);
+  --lui-theme-switch-track: oklch(0.658 0.006 286);
+  --lui-theme-switch-knob: #fff;
 
   /* Foreground */
   --lui-theme-foreground: oklch(0.141 0.005 285.823);
   --lui-theme-foreground-secondary: oklch(0.442 0.017 285.786);
-  --lui-theme-foreground-muted: oklch(0.552 0.016 285.938);
-  --lui-theme-foreground-faint: oklch(0.705 0.015 286.067);
+  /* muted: text, >= 4.5:1 on every surface incl. page gradient */
+  --lui-theme-foreground-muted: oklch(0.514 0.016 285.938);
+  /* faint: icons/decoration only (>= 3:1), never body text */
+  --lui-theme-foreground-faint: oklch(0.611 0.015 286.067);
   --lui-theme-foreground-invert: #fff;
 
   /* Border */
@@ -39,6 +44,9 @@
   --lui-theme-border-strong: oklch(0.141 0.005 285.823 / 15%);
   --lui-theme-border-subtle: oklch(0.141 0.005 285.823 / 5%);
   --lui-theme-border-invert: oklch(0.141 0.005 285.823 / 90%);
+  /* input: form-control outlines, >= 3:1 (WCAG 1.4.11) */
+  --lui-theme-border-input: oklch(0.635 0.006 286);
+  --lui-theme-border-input-hover: oklch(0.55 0.006 286);
 
   /* Interactive */
   --lui-theme-focus: oklch(0.623 0.214 259.815);
@@ -48,7 +56,7 @@
   /* Destructive */
   --lui-theme-destructive: oklch(0.577 0.245 27.325);
   --lui-theme-destructive-border: oklch(0.637 0.237 25.331);
-  --lui-theme-destructive-text: oklch(0.577 0.245 27.325);
+  --lui-theme-destructive-text: oklch(0.527 0.2 27.325);
 
   /* Success */
   --lui-theme-success-bg: oklch(0.925 0.084 155.995);
@@ -91,12 +99,15 @@
   --lui-theme-surface-invert: oklch(0.985 0 0);
   --lui-theme-surface-overlay: oklch(0 0 0 / 50%);
   --lui-theme-surface-hover: oklch(1 0 0 / 7%);
+  --lui-theme-surface-aside: oklch(0.21 0.006 285.885 / 70%);
+  --lui-theme-switch-track: oklch(0.504 0.006 286);
+  --lui-theme-switch-knob: #fff;
 
   /* Foreground */
   --lui-theme-foreground: oklch(0.985 0 0);
   --lui-theme-foreground-secondary: oklch(0.705 0.015 286.067);
-  --lui-theme-foreground-muted: oklch(0.552 0.016 285.938);
-  --lui-theme-foreground-faint: oklch(0.442 0.017 285.786);
+  --lui-theme-foreground-muted: oklch(0.645 0.016 285.938);
+  --lui-theme-foreground-faint: oklch(0.509 0.017 285.786);
   --lui-theme-foreground-invert: oklch(0.141 0.005 285.823);
 
   /* Border */
@@ -105,6 +116,8 @@
   --lui-theme-border-strong: oklch(1 0 0 / 15%);
   --lui-theme-border-subtle: oklch(1 0 0 / 5%);
   --lui-theme-border-invert: oklch(1 0 0 / 90%);
+  --lui-theme-border-input: oklch(0.504 0.006 286);
+  --lui-theme-border-input-hover: oklch(0.6 0.006 286);
 
   /* Interactive */
   --lui-theme-focus: oklch(0.623 0.214 259.815);
@@ -114,7 +127,7 @@
   /* Destructive */
   --lui-theme-destructive: oklch(0.637 0.237 25.331);
   --lui-theme-destructive-border: oklch(0.637 0.237 25.331);
-  --lui-theme-destructive-text: oklch(0.637 0.237 25.331);
+  --lui-theme-destructive-text: oklch(0.667 0.19 25.331);
 
   /* Success */
   --lui-theme-success-bg: oklch(0.627 0.194 149.214 / 25%);

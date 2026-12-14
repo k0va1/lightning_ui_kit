@@ -26,6 +26,7 @@ class LightningUiKit::TableComponent < LightningUiKit::BaseComponent
     selectable: false,
     select_name: "ids[]",
     row_id: :id,
+    row_label: nil,
     row_url: nil,
     sort_key: nil,
     sort_direction: nil,
@@ -39,6 +40,7 @@ class LightningUiKit::TableComponent < LightningUiKit::BaseComponent
     @selectable = selectable
     @select_name = select_name
     @row_id = row_id
+    @row_label = row_label
     @row_url = row_url
     @sort_key = sort_key
     @sort_direction = sort_direction
@@ -58,18 +60,28 @@ class LightningUiKit::TableComponent < LightningUiKit::BaseComponent
   end
 
   def row_value(row)
-    case @row_id
-    when Proc
-      @row_id.call(row)
-    else
-      if row.is_a?(Hash)
-        row[@row_id] || row[@row_id.to_s]
-      elsif row.respond_to?(@row_id)
-        row.public_send(@row_id)
-      elsif row.respond_to?(:[])
-        row[@row_id] || row[@row_id.to_s]
-      end
-    end
+    row_attribute(row, @row_id)
+  end
+
+  # Accessible name for a row's selection checkbox: "Select <label>" when
+  # row_label: is given (attribute/key or Proc), otherwise "Select row N".
+  def row_checkbox_label(row, index)
+    label = @row_label && row_attribute(row, @row_label)
+    label.present? ? "Select #{label}" : "Select row #{index + 1}"
+  end
+
+  # The actions column sticks to the inline end so it stays reachable when
+  # the table scrolls horizontally. Sticky cells need an opaque background;
+  # hover/selected tints (translucent surface-hover) are layered on top as a
+  # background-image so they match the rest of the row.
+  def actions_header_classes
+    "lui:sticky lui:end-0 lui:bg-surface lui:shadow-[inset_1px_0_0_var(--lui-theme-border-subtle)] lui:border-b lui:border-b-border lui:px-4 lui:py-2 lui:font-medium lui:whitespace-nowrap"
+  end
+
+  def actions_cell_classes(url)
+    classes = "lui:sticky lui:end-0 lui:bg-surface lui:shadow-[inset_1px_0_0_var(--lui-theme-border-subtle)] lui:p-4 lui:border-b lui:border-border-subtle lui:group-last:border-b-0 lui:whitespace-nowrap lui:group-data-selected:bg-[linear-gradient(var(--lui-theme-surface-hover),var(--lui-theme-surface-hover))]"
+    classes += " lui:group-hover:bg-[linear-gradient(var(--lui-theme-surface-hover),var(--lui-theme-surface-hover))]" if url || selectable?
+    classes
   end
 
   def row_url_for(row)
@@ -136,6 +148,21 @@ class LightningUiKit::TableComponent < LightningUiKit::BaseComponent
   end
 
   private
+
+  def row_attribute(row, key)
+    case key
+    when Proc
+      key.call(row)
+    else
+      if row.is_a?(Hash)
+        row[key] || row[key.to_s]
+      elsif row.respond_to?(key)
+        row.public_send(key)
+      elsif row.respond_to?(:[])
+        row[key] || row[key.to_s]
+      end
+    end
+  end
 
   # Like Rails' `capture`, but preserves non-String block values so ERB can
   # `to_s` them: buffered markup wins, otherwise the raw value passes through.

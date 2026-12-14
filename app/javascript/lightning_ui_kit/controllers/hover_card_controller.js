@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { computePosition, autoUpdate, offset, flip, shift } from "@floating-ui/dom"
+import { computePosition, autoUpdate, offset, flip, shift, size } from "@floating-ui/dom"
 
 export default class extends Controller {
   static targets = ["trigger", "content"]
@@ -54,7 +54,21 @@ export default class extends Controller {
     computePosition(this.triggerTarget, this.contentTarget, {
       strategy: "absolute",
       placement: this.positionValue,
-      middleware: [offset(this.offsetValue), flip(), shift({ padding: 8 })]
+      middleware: [
+        offset(this.offsetValue),
+        flip(),
+        shift({ padding: 8 }),
+        // Cap the panel to the viewport so tall/wide content scrolls instead of running off-screen.
+        size({
+          padding: 8,
+          apply({ availableWidth, availableHeight, elements }) {
+            Object.assign(elements.floating.style, {
+              maxWidth: `${Math.max(0, availableWidth)}px`,
+              maxHeight: `${Math.max(0, availableHeight)}px`
+            })
+          }
+        })
+      ]
     }).then(({ x, y }) => {
       Object.assign(this.contentTarget.style, {
         position: "absolute",

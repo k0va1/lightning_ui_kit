@@ -7,12 +7,16 @@ export default class extends Controller {
     event.preventDefault();
 
     const button = event.currentTarget;
-    if (button.dataset.checked) {
-      this.fieldTarget.value = false;
-      delete button.dataset.checked;
+    if (button.disabled || button.dataset.disabled !== undefined) return;
+
+    const checked = button.dataset.checked === undefined;
+    if (checked) {
+      button.dataset.checked = "true";
     } else {
-      this.fieldTarget.value = true;
-      button.dataset.checked = true;
+      delete button.dataset.checked;
     }
+    button.setAttribute("aria-checked", checked ? "true" : "false");
+    this.fieldTarget.value = checked;
+    this.dispatch("change", { detail: { checked } });
   }
 }

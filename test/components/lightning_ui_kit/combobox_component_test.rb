@@ -235,7 +235,85 @@ class LightningUiKit::ComboboxComponentTest < ViewComponent::TestCase
   def test_renders_no_results_message
     result = render_inline(LightningUiKit::ComboboxComponent.new(name: "country"))
 
-    assert_includes result.to_html, "No results found"
+    assert_equal "No results", result.at_css("[data-lui-combobox-target='noResults']").text.strip
+  end
+
+  def test_renders_custom_empty_text
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "country", empty_text: "Nothing matches"))
+
+    assert_equal "Nothing matches", result.at_css("[data-lui-combobox-target='noResults']").text.strip
+  end
+
+  def test_renders_default_error_message
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "user", url: "/api/users"))
+    error = result.at_css("[data-lui-combobox-target='error']")
+
+    assert_equal "Couldn't load options. Check your connection and try again.", error.text.strip
+    assert_includes error["class"], "lui:hidden"
+  end
+
+  def test_renders_custom_error_text
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "user", url: "/api/users", error_text: "Search is down."))
+
+    assert_equal "Search is down.", result.at_css("[data-lui-combobox-target='error']").text.strip
+  end
+
+  def test_status_messages_are_in_polite_live_region
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "user", url: "/api/users"))
+    region = result.at_css("[aria-live='polite']")
+
+    assert region
+    assert region.at_css("[data-lui-combobox-target='loading']")
+    assert region.at_css("[data-lui-combobox-target='noResults']")
+    assert region.at_css("[data-lui-combobox-target='error']")
+  end
+
+  def test_input_controls_listbox_by_id
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "country"))
+    input = result.at_css("input[role='combobox']")
+    listbox = result.at_css("[role='listbox']")
+
+    assert listbox["id"].present?
+    assert_equal listbox["id"], input["aria-controls"]
+    assert_equal "list", input["aria-autocomplete"]
+    assert_equal "false", input["aria-expanded"]
+  end
+
+  def test_multiple_input_controls_listbox_by_id
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "tags", multiple: true))
+    input = result.at_css("input[role='combobox']")
+    listbox = result.at_css("[role='listbox']")
+
+    assert_equal listbox["id"], input["aria-controls"]
+    assert_equal "true", listbox["aria-multiselectable"]
+  end
+
+  def test_listbox_ids_are_unique_per_instance
+    first = render_inline(LightningUiKit::ComboboxComponent.new(name: "a")).at_css("[role='listbox']")["id"]
+    second = render_inline(LightningUiKit::ComboboxComponent.new(name: "b")).at_css("[role='listbox']")["id"]
+
+    refute_equal first, second
+  end
+
+  def test_option_template_layout_and_accents
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "country"))
+    html = result.to_html
+
+    assert_includes html, "lui:ps-3 lui:pe-9"
+    assert_includes html, "lui:data-[highlighted]:bg-surface-hover"
+    assert_includes html, "lui:break-words"
+    assert_includes html, "lui:end-0 lui:flex lui:items-center lui:pe-3 lui:text-foreground"
+    refute_includes html, "lui:truncate"
+    refute_includes html, "interactive"
+  end
+
+  def test_create_option_uses_neutral_accent
+    result = render_inline(LightningUiKit::ComboboxComponent.new(name: "tags", allow_custom: true))
+    create = result.at_css("[data-lui-combobox-target='createOption']")
+
+    assert_includes create["class"], "lui:text-foreground"
+    assert_includes create["class"], "lui:hover:bg-surface-hover"
+    refute_includes create["class"], "interactive"
   end
 
   def test_renders_option_template

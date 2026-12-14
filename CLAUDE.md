@@ -69,6 +69,10 @@ make release [version]  # Build assets, commit, tag, and release gem
 - Themes: light (default via `:root`) and dark (`lui-theme-dark` class). Custom themes via CSS variable overrides
 - Layout uses `surface-page` token for page background and `lui-page-gradient` CSS class for theme-aware radial gradient overlays
 - Sidebar uses frosted glass effect via `backdrop-blur` and `backdrop-saturate` on the translucent `surface-aside` background
+- **Focus**: every focusable element needs a visible indicator. Use `FOCUS_RING` (defined on `BaseComponent`) instead of hand-rolled `focus:` outlines
+- **Variant order**: the `lui:` prefix always comes first: `lui:[&::-webkit-slider-thumb]:size-4`, never `[&::-webkit-slider-thumb]:lui:size-4`, which silently produces no CSS
+- **Motion**: `application.css` turns off kit transitions and animations under `prefers-reduced-motion`. Gate decorative loops with `lui:motion-safe:`, and mark motion that carries meaning (spinners) with `data-lui-motion="essential"`
+- **Contrast**: `foreground-muted` is the lowest-contrast text token; `foreground-faint` is for icons and decoration only. Form-control outlines use `border-input`
 
 ### JavaScript Architecture
 - Stimulus controllers in `app/javascript/lightning_ui_kit/controllers/`

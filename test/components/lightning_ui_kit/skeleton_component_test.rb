@@ -4,7 +4,7 @@ class LightningUiKit::SkeletonComponentTest < ViewComponent::TestCase
   def test_renders_skeleton
     result = render_inline(LightningUiKit::SkeletonComponent.new)
 
-    assert_includes result.to_html, "lui:animate-pulse"
+    assert_includes result.to_html, "lui:motion-safe:animate-pulse"
   end
 
   def test_renders_with_title
@@ -17,6 +17,6 @@ class LightningUiKit::SkeletonComponentTest < ViewComponent::TestCase
     result = render_inline(LightningUiKit::SkeletonComponent.new(lines: 5))
 
     # Check for multiple skeleton lines
-    assert_includes result.to_html, "lui:animate-pulse"
+    assert_includes result.to_html, "lui:motion-safe:animate-pulse"
   end
 end

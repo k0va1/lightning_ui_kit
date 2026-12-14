@@ -47,4 +47,25 @@ class LightningUiKit::PopoverComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, 'data-lui-popover-position-value="bottom"'
   end
+
+  def test_content_has_id_and_scrolls_instead_of_hiding_outline
+    result = render_inline(LightningUiKit::PopoverComponent.new) do |popover|
+      popover.with_trigger { "t" }
+      popover.with_body { "b" }
+    end
+    content = result.at_css('[data-lui-popover-target="content"]')
+
+    assert_match(/\Alui-popover-\d+\z/, content["id"])
+    assert_includes content["class"], "lui:overflow-y-auto"
+    refute_includes content["class"], "outline-none"
+  end
+
+  def test_escape_closes_and_returns_focus
+    result = render_inline(LightningUiKit::PopoverComponent.new) do |popover|
+      popover.with_trigger { "t" }
+      popover.with_body { "b" }
+    end
+
+    assert_includes result.to_html, "keydown.esc@window->lui-popover#closeOnEscape"
+  end
 end

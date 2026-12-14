@@ -4,9 +4,14 @@
   </div>
   <div
     data-lui-resizable-target="handle"
-    data-action="pointerdown->lui-resizable#start"
+    data-action="pointerdown->lui-resizable#start keydown->lui-resizable#keydown"
     role="separator"
+    tabindex="0"
     aria-orientation="<%= horizontal? ? "vertical" : "horizontal" %>"
+    aria-valuenow="<%= value_now %>"
+    aria-valuemin="<%= LightningUiKit::ResizableComponent::MIN_PERCENT %>"
+    aria-valuemax="<%= LightningUiKit::ResizableComponent::MAX_PERCENT %>"
+    aria-label="<%= handle_label %>"
     class="<%= handle_classes %>"
   >
     <span class="<%= grip_classes %>"></span>

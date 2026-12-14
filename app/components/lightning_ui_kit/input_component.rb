@@ -21,7 +21,13 @@ class LightningUiKit::InputComponent < LightningUiKit::BaseComponent
 
   STANDARD_INPUT_TYPES = INPUT_TYPES.keys.freeze
 
-  def initialize(name:, value: nil, label: nil, form: nil, type: :text, description: nil, disabled: false, placeholder: nil, error: nil, input_options: {}, **options)
+  # Browsers switch off macOS text replacements (and autocorrect) in
+  # type="email" fields, so by default the email input renders as type="text",
+  # keeping the email keyboard (inputmode), autofill (autocomplete) and a format
+  # check (pattern). Pass allow_text_replacement: false for a native type="email".
+  EMAIL_PATTERN = '[^@\\s]+@[^@\\s]+\\.[^@\\s]+'
+
+  def initialize(name:, value: nil, label: nil, form: nil, type: :text, description: nil, disabled: false, placeholder: nil, error: nil, allow_text_replacement: true, input_options: {}, **options)
     @name = name
     @value = value
     @disabled = disabled
@@ -31,6 +37,7 @@ class LightningUiKit::InputComponent < LightningUiKit::BaseComponent
     @type = type
     @description = description
     @placeholder = placeholder
+    @allow_text_replacement = allow_text_replacement
     @input_options = input_options
     @options = options
   end
@@ -69,7 +76,7 @@ class LightningUiKit::InputComponent < LightningUiKit::BaseComponent
   end
 
   def input_classes
-    "lui:peer lui:relative lui:block lui:w-full lui:appearance-none lui:rounded-lg lui:px-[calc(--spacing(3.5)-1px)] lui:py-[calc(--spacing(2.5)-1px)] lui:sm:px-[calc(--spacing(3)-1px)] lui:sm:py-[calc(--spacing(1.5)-1px)] lui:text-base/6 lui:text-foreground lui:placeholder:text-foreground-muted lui:sm:text-sm/6 lui:border lui:border-border lui:data-[hover]:border-border-hover lui:bg-transparent lui:focus:outline-hidden lui:data-invalid:border-destructive-border lui:data-invalid:data-[hover]:border-destructive-border/60 lui:data-disabled:border-border-hover"
+    "lui:peer lui:relative lui:block lui:w-full lui:appearance-none lui:rounded-lg lui:px-[calc(--spacing(3.5)-1px)] lui:py-[calc(--spacing(2.5)-1px)] lui:sm:px-[calc(--spacing(3)-1px)] lui:sm:py-[calc(--spacing(1.5)-1px)] lui:text-base/6 lui:text-foreground lui:placeholder:text-foreground-muted lui:sm:text-sm/6 lui:border lui:border-border-input lui:data-[hover]:border-border-input-hover lui:bg-transparent lui:focus:outline-hidden lui:data-invalid:border-destructive-border lui:data-invalid:data-[hover]:border-destructive-border/60 lui:data-disabled:border-border-hover"
   end
 
   def input_html_options
@@ -90,6 +97,8 @@ class LightningUiKit::InputComponent < LightningUiKit::BaseComponent
       base_options[:min] = @options[:min]
       base_options[:max] = @options[:max]
     end
+
+    base_options.merge!(text_replacement_email_options) if text_replacement_email?
 
     base_options.merge(@input_options).compact
   end
@@ -118,18 +127,18 @@ class LightningUiKit::InputComponent < LightningUiKit::BaseComponent
   end
 
   def color_classes
-    "lui:h-10 lui:w-14 lui:cursor-pointer lui:appearance-none lui:rounded-lg lui:border lui:border-border lui:bg-transparent lui:p-1 " \
-    "lui:data-[hover]:border-border-hover lui:focus:outline-none lui:focus:ring-2 lui:focus:ring-focus " \
-    "[&::-webkit-color-swatch-wrapper]:lui:p-0 [&::-webkit-color-swatch]:lui:rounded-md [&::-webkit-color-swatch]:lui:border-0 " \
-    "[&::-moz-color-swatch]:lui:rounded-md [&::-moz-color-swatch]:lui:border-0 " \
+    "lui:h-10 lui:w-14 lui:cursor-pointer lui:appearance-none lui:rounded-lg lui:border lui:border-border-input lui:bg-transparent lui:p-1 " \
+    "lui:data-[hover]:border-border-input-hover lui:focus:outline-none lui:focus:ring-2 lui:focus:ring-focus " \
+    "lui:[&::-webkit-color-swatch-wrapper]:p-0 lui:[&::-webkit-color-swatch]:rounded-md lui:[&::-webkit-color-swatch]:border-0 " \
+    "lui:[&::-moz-color-swatch]:rounded-md lui:[&::-moz-color-swatch]:border-0 " \
     "lui:disabled:opacity-50 lui:disabled:cursor-not-allowed"
   end
 
   def range_classes
-    "lui:w-full lui:h-2 lui:appearance-none lui:cursor-pointer lui:bg-surface-tertiary lui:rounded-full lui:focus:outline-none " \
-    "[&::-webkit-slider-thumb]:lui:appearance-none [&::-webkit-slider-thumb]:lui:w-4 [&::-webkit-slider-thumb]:lui:h-4 [&::-webkit-slider-thumb]:lui:bg-interactive [&::-webkit-slider-thumb]:lui:rounded-full [&::-webkit-slider-thumb]:lui:cursor-pointer [&::-webkit-slider-thumb]:lui:shadow-sm [&::-webkit-slider-thumb]:lui:transition-transform [&::-webkit-slider-thumb]:hover:lui:scale-110 " \
-    "[&::-moz-range-thumb]:lui:appearance-none [&::-moz-range-thumb]:lui:w-4 [&::-moz-range-thumb]:lui:h-4 [&::-moz-range-thumb]:lui:bg-interactive [&::-moz-range-thumb]:lui:rounded-full [&::-moz-range-thumb]:lui:border-0 [&::-moz-range-thumb]:lui:cursor-pointer [&::-moz-range-thumb]:lui:shadow-sm [&::-moz-range-thumb]:lui:transition-transform [&::-moz-range-thumb]:hover:lui:scale-110 " \
-    "[&::-moz-range-track]:lui:bg-surface-tertiary [&::-moz-range-track]:lui:rounded-full " \
+    "lui:w-full lui:h-2 lui:appearance-none lui:cursor-pointer lui:bg-surface-tertiary lui:rounded-full lui:focus:outline-none #{FOCUS_RING} " \
+    "lui:[&::-webkit-slider-thumb]:appearance-none lui:[&::-webkit-slider-thumb]:w-4 lui:[&::-webkit-slider-thumb]:h-4 lui:[&::-webkit-slider-thumb]:bg-surface-invert lui:[&::-webkit-slider-thumb]:rounded-full lui:[&::-webkit-slider-thumb]:cursor-pointer lui:[&::-webkit-slider-thumb]:shadow-sm lui:[&::-webkit-slider-thumb]:transition-transform lui:[&::-webkit-slider-thumb]:hover:scale-110 " \
+    "lui:[&::-moz-range-thumb]:appearance-none lui:[&::-moz-range-thumb]:w-4 lui:[&::-moz-range-thumb]:h-4 lui:[&::-moz-range-thumb]:bg-surface-invert lui:[&::-moz-range-thumb]:rounded-full lui:[&::-moz-range-thumb]:border-0 lui:[&::-moz-range-thumb]:cursor-pointer lui:[&::-moz-range-thumb]:shadow-sm lui:[&::-moz-range-thumb]:transition-transform lui:[&::-moz-range-thumb]:hover:scale-110 " \
+    "lui:[&::-moz-range-track]:bg-surface-tertiary lui:[&::-moz-range-track]:rounded-full " \
     "lui:disabled:opacity-50 lui:disabled:cursor-not-allowed"
   end
 
@@ -152,15 +161,30 @@ class LightningUiKit::InputComponent < LightningUiKit::BaseComponent
   end
 
   def control_classes
-    "lui:relative lui:block lui:w-full lui:before:pointer-events-none lui:before:absolute lui:before:inset-px lui:before:rounded-[7px] lui:before:bg-surface-input lui:before:shadow-sm lui:after:pointer-events-none lui:after:absolute lui:after:inset-0 lui:after:rounded-lg lui:after:ring-transparent lui:after:ring-inset lui:sm:focus-within:after:ring-2 lui:sm:focus-within:after:ring-focus lui:has-data-disabled:opacity-50 lui:has-data-disabled:before:bg-surface-hover lui:has-data-disabled:before:shadow-none lui:has-data-invalid:before:shadow-destructive-border/10"
+    "lui:relative lui:block lui:w-full lui:before:pointer-events-none lui:before:absolute lui:before:inset-px lui:before:rounded-[7px] lui:before:bg-surface-input lui:before:shadow-sm lui:after:pointer-events-none lui:after:absolute lui:after:inset-0 lui:after:rounded-lg lui:after:ring-transparent lui:after:ring-inset lui:focus-within:after:ring-2 lui:focus-within:after:ring-focus lui:has-data-disabled:opacity-50 lui:has-data-disabled:before:bg-surface-hover lui:has-data-disabled:before:shadow-none lui:has-data-invalid:before:shadow-destructive-border/10"
   end
 
   def standard_input_type?
     STANDARD_INPUT_TYPES.include?(@type)
   end
 
+  def text_replacement_email?
+    @type == :email && @allow_text_replacement
+  end
+
+  def text_replacement_email_options
+    {
+      inputmode: "email",
+      autocomplete: "email",
+      autocapitalize: "none",
+      spellcheck: "false",
+      pattern: EMAIL_PATTERN,
+      title: I18n.t("lightning_ui_kit.input.email_format", default: "Enter an email address, like name@example.com")
+    }
+  end
+
   def render_input
-    method_name = INPUT_TYPES[@type]
+    method_name = text_replacement_email? ? :text_field : INPUT_TYPES[@type]
     if @form
       @form.public_send(method_name, @name, **input_html_options)
     else

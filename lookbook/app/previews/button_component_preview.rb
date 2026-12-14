@@ -83,7 +83,7 @@ class ButtonComponentPreview < Lookbook::Preview
   end
 
   def icon_only
-    render LightningUiKit::ButtonComponent.new(icon: "plus", icon_variant: :solid)
+    render LightningUiKit::ButtonComponent.new(icon: "plus", icon_variant: :solid, aria: {label: "Add item"})
   end
 
   def small_with_leading_icon
@@ -111,7 +111,7 @@ class ButtonComponentPreview < Lookbook::Preview
   end
 
   def small_icon_only
-    render LightningUiKit::ButtonComponent.new(size: :small, icon: "plus", icon_variant: :solid)
+    render LightningUiKit::ButtonComponent.new(size: :small, icon: "plus", icon_variant: :solid, aria: {label: "Add item"})
   end
   # @endgroup
 end

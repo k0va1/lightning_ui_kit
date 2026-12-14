@@ -4,7 +4,7 @@
   {"id" => 1018, "order" => "#1018", "date" => "Jul 20 at 3:44pm", "customer" => "Leo Carder", "total" => "$798.24", "status" => :error}
 ] %>
 
-<%= render LightningUiKit::TableComponent.new(data: data, selectable: true, select_name: "order_ids[]") do |table| %>
+<%= render LightningUiKit::TableComponent.new(data: data, selectable: true, select_name: "order_ids[]", row_label: ->(row) { "order #{row["order"]}" }) do |table| %>
   <% table.with_bulk_actions do %>
     <%= render LightningUiKit::ButtonComponent.new(style: :outline, size: :small).with_content("Mark as paid") %>
     <%= render LightningUiKit::ButtonComponent.new(style: :destructive, size: :small).with_content("Delete") %>

@@ -33,6 +33,12 @@ class LightningUiKit::ButtonComponent < LightningUiKit::BaseComponent
     @options[:data] || {}
   end
 
+  # Any other HTML attributes (aria:, title:, id:, form:, name:, value:, ...)
+  # are passed straight through to the rendered <button> / <a>.
+  def html_attributes
+    @options.except(:class, :data)
+  end
+
   def classes
     class_list = []
     class_list << @options[:class]
@@ -46,6 +52,9 @@ class LightningUiKit::ButtonComponent < LightningUiKit::BaseComponent
     else
       class_list << default_classes
     end
+
+    class_list << FOCUS_RING
+    class_list << "lui:disabled:cursor-not-allowed"
 
     class_list << size_classes
     class_list << outline_padding_classes if @style == :outline
@@ -109,8 +118,7 @@ class LightningUiKit::ButtonComponent < LightningUiKit::BaseComponent
 
   def outline_classes
     "lui:relative lui:isolate lui:inline-flex lui:items-center lui:justify-center lui:rounded-lg lui:border\
-      lui:focus:outline-hidden lui:focus:outline lui:focus:outline-2 lui:focus:outline-offset-2\
-      lui:focus:outline-focus lui:disabled:opacity-50\
+      lui:focus:outline-hidden lui:disabled:opacity-50\
       lui:border-border lui:text-foreground lui:active:bg-surface-hover lui:hover:bg-surface-hover\
       lui:[--btn-icon:var(--lui-theme-foreground-muted)] lui:active:[--btn-icon:var(--lui-theme-foreground-secondary)] lui:hover:[--btn-icon:var(--lui-theme-foreground-secondary)] lui:cursor-pointer"
   end

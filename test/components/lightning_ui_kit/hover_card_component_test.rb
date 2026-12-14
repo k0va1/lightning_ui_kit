@@ -39,4 +39,13 @@ class LightningUiKit::HoverCardComponentTest < ViewComponent::TestCase
     assert_includes result.to_html, 'data-lui-hover-card-open-delay-value="500"'
     assert_includes result.to_html, 'data-lui-hover-card-close-delay-value="200"'
   end
+
+  def test_content_scrolls_when_capped
+    result = render_inline(LightningUiKit::HoverCardComponent.new) do |card|
+      card.with_trigger { "t" }
+      card.with_body { "b" }
+    end
+
+    assert_includes result.at_css('[data-lui-hover-card-target="content"]')["class"], "lui:overflow-y-auto"
+  end
 end

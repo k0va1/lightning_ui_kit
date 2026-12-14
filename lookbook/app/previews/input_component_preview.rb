@@ -17,6 +17,20 @@ class InputComponentPreview < Lookbook::Preview
     )
   end
 
+  # Email inputs render as type="text" by default so macOS text replacements
+  # work. allow_text_replacement: false restores a native type="email" input,
+  # where browsers switch text replacements off.
+  def email_native
+    render LightningUiKit::InputComponent.new(
+      name: :email,
+      type: :email,
+      label: "Email",
+      description: "Native type=\"email\": macOS text replacements don't work here",
+      placeholder: "you@example.com",
+      allow_text_replacement: false
+    )
+  end
+
   def password
     render LightningUiKit::InputComponent.new(
       name: :password,

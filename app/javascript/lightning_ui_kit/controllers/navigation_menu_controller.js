@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { computePosition, autoUpdate, offset, flip, shift } from "@floating-ui/dom"
 
 export default class extends Controller {
   static targets = ["item", "content"]
@@ -10,10 +11,12 @@ export default class extends Controller {
   connect() {
     this.openTimeout = null
     this.closeTimeout = null
+    this.cleanup = null
   }
 
   disconnect() {
     this.clearTimers()
+    this.stopAutoUpdate()
   }
 
   open(event) {
@@ -44,14 +47,46 @@ export default class extends Controller {
     this.closeAll()
     content.classList.remove("lui:hidden")
     this.setState(item, true)
+
+    const trigger = item.querySelector("button")
+    if (trigger) this.cleanup = autoUpdate(trigger, content, () => this.reposition(trigger, content))
   }
 
   hide(item, content) {
+    this.stopAutoUpdate()
     content.classList.add("lui:hidden")
     this.setState(item, false)
   }
 
+  closeOnEscape(event) {
+    const item = event.currentTarget
+    const content = this.contentFor(item)
+    if (!content || content.classList.contains("lui:hidden")) return
+
+    this.clearTimers()
+    this.hide(item, content)
+    item.querySelector("button")?.focus()
+  }
+
+  reposition(trigger, content) {
+    computePosition(trigger, content, {
+      strategy: "absolute",
+      placement: "bottom-start",
+      middleware: [offset(6), flip(), shift({ padding: 8 })]
+    }).then(({ x, y }) => {
+      Object.assign(content.style, { left: `${x}px`, top: `${y}px` })
+    })
+  }
+
+  stopAutoUpdate() {
+    if (this.cleanup) {
+      this.cleanup()
+      this.cleanup = null
+    }
+  }
+
   closeAll() {
+    this.stopAutoUpdate()
     this.contentTargets.forEach((content) => content.classList.add("lui:hidden"))
     this.itemTargets.forEach((item) => this.setState(item, false))
   }

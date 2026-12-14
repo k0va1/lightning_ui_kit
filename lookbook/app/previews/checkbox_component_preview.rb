@@ -20,4 +20,16 @@ class CheckboxComponentPreview < Lookbook::Preview
       description: "Check this box to enable the feature"
     )
   end
+
+  def checked
+    render LightningUiKit::CheckboxComponent.new(name: :enabled, label: "Send messages", checked: true)
+  end
+
+  def indeterminate
+    render LightningUiKit::CheckboxComponent.new(name: :select_all, label: "Select all", indeterminate: true)
+  end
+
+  def disabled
+    render LightningUiKit::CheckboxComponent.new(name: :enabled, label: "Send messages", checked: true, disabled: true)
+  end
 end

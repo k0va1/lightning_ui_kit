@@ -18,7 +18,7 @@ class LightningUiKit::HoverCardComponent < LightningUiKit::BaseComponent
 
   def content_classes
     merge_classes([
-      "lui:hidden lui:z-50 lui:w-64 lui:rounded-md lui:border lui:border-border lui:bg-surface lui:p-4 lui:text-foreground lui:shadow-md lui:outline-none",
+      "lui:hidden lui:z-50 lui:w-64 lui:rounded-md lui:border lui:border-border lui:bg-surface lui:p-4 lui:text-foreground lui:shadow-md lui:overflow-y-auto",
       @options[:class]
     ].compact.join(" "))
   end

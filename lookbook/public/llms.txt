@@ -70,32 +70,32 @@ application.register(`${namespace}-example`, ExampleController)
 ## Available Components
 
 ### Form Components
-- **ButtonComponent** - `style: :default/:outline/:destructive`, `size: :default/:small`, `disabled:`, `url:` (renders as link), `icon:` (Heroicon name), `icon_position: :leading/:trailing`, `icon_variant: :outline/:solid`
-- **InputComponent** - `name:`, `type: :text/:email/:password/:number/:date/:datetime`, `label:`, `form:`, `error:`, `description:`, `placeholder:`, `min:`, `max:`
+- **ButtonComponent** - `style: :default/:outline/:destructive`, `size: :default/:small`, `disabled:`, `url:` (renders as link), `icon:` (Heroicon name), `icon_position: :leading/:trailing`, `icon_variant: :outline/:solid`. Any other HTML option (`aria:`, `title:`, `id:`, `form:`…) is passed through to the `<button>`/`<a>` — icon-only buttons MUST pass `aria: {label: "…"}`
+- **InputComponent** - `name:`, `type: :text/:email/:password/:number/:date/:datetime`, `label:`, `form:`, `error:`, `description:`, `placeholder:`, `min:`, `max:`, `allow_text_replacement:` (email only, default `true`: renders `type="text"` with `inputmode="email"`, `autocomplete="email"` and a format `pattern`, because browsers switch off macOS text replacements in `type="email"` fields; pass `false` for a native `type="email"` input)
 - **TextareaComponent** - `name:`, `label:`, `form:`, `rows:`, `error:`
-- **CheckboxComponent** - `name:`, `label:`, `checked:`, `form:`
-- **SwitchComponent** - `name:`, `label:`, `checked:`, `enabled:`
+- **CheckboxComponent** - `name:`, `label:`, `checked:`, `indeterminate:`, `value:`, `disabled:`, `description:`, `form:`, `id:`, `aria:` — native `<input type="checkbox">` with a real `<label for>`; a hidden field submits `"false"` when unchecked
+- **SwitchComponent** - `name:`, `label:`, `checked:`, `enabled:`, `aria:` — `role="switch"` button kept in sync via `aria-checked`; renders native `disabled`; dispatches `lui-switch:change` (`detail.checked`)
 - **SelectComponent** - `name:`, `options:`, `label:`, `form:`, `multiple:`
-- **ComboboxComponent** - `name:`, `options:`, `label:`, `form:`, `multiple:`, `allow_custom:`, `url:` (async), `placeholder:`, `selected:`, `min_chars:`, `debounce:`, `association:`, `nested_model:`, `collection:`, `label_method:`, `value_method:`, `foreign_key:` (optional — derived from the join model's belongs_to reflection, falling back to `"<nested_model>_id"`)
-- **CopyInputComponent** - `value:`, `label:`, `description:`, `secret:` (masks text with reveal toggle) — Readonly input with copy-to-clipboard button, uses `lui-clipboard` controller
+- **ComboboxComponent** - `name:`, `options:`, `label:`, `form:`, `multiple:`, `allow_custom:`, `url:` (async; a failed fetch shows `error_text:`), `empty_text:` (default "No results"), `placeholder:`, `selected:`, `min_chars:`, `debounce:`, `association:`, `nested_model:`, `collection:`, `label_method:`, `value_method:`, `foreign_key:` (optional — derived from the join model's belongs_to reflection, falling back to `"<nested_model>_id"`)
+- **CopyInputComponent** - `value:`, `label:`, `description:`, `secret:` (masks text with reveal toggle), `copy_label:`, `copied_text:`, `copy_failed_text:`, `show_label:`, `hide_label:` (copy result is announced through a polite live region) — Readonly input with copy-to-clipboard button, uses `lui-clipboard` controller
 - **FileInputComponent** - `name:`, `label:`, `accept:`, `error:`
-- **RadioGroupComponent** - `name:`, `label:`, `form:`, `selected:`, `description:`, `error:`, `disabled:` with option slots (`value:`, `label:`, `description:`)
-- **DropzoneComponent** - Drag-and-drop file upload with ActiveStorage integration
-- **SliderComponent** - `name:`, `min:`, `max:`, `step:`, `value:`, `disabled:`, `form:` — range input with custom track/fill/thumb
+- **RadioGroupComponent** - `name:`, `label:`, `form:`, `selected:`, `description:`, `error:`, `disabled:`, `id:`, `aria:` with option slots (`value:`, `label:`, `description:`)
+- **DropzoneComponent** - Drag-and-drop file upload with ActiveStorage integration; the drop area is keyboard-operable (Enter/Space opens the file picker). Status/error strings come from I18n keys `lightning_ui_kit.dropzone.{uploading,uploaded,upload_failed,remove_file}`
+- **SliderComponent** - `name:`, `min:`, `max:`, `step:`, `value:`, `disabled:`, `form:`, `label:` (accessible name), `id:`, `aria:` — range input with custom track/fill/thumb
 - **InputOtpComponent** - `name:`, `length:`, `value:`, `numeric:`, `form:` — segmented one-time-code input with auto-advance/paste
-- **CalendarComponent** - `name:`, `selected:`, `month:`, `form:` — month grid with prev/next navigation; dispatches `lui-calendar:select`
+- **CalendarComponent** - `name:`, `selected:`, `month:`, `form:` — month grid with prev/next navigation; day buttons carry full-date `aria-label`s, `aria-pressed` (selected) and `aria-current="date"` (today); dispatches `lui-calendar:select`
 - **DatePickerComponent** - `name:`, `selected:`, `placeholder:`, `format:`, `form:` — trigger button + popover Calendar bound to a hidden field
-- **ToggleComponent** - `pressed:`, `variant: :default/:outline`, `size: :default/:sm/:lg`, `disabled:` — two-state toggle button (`aria-pressed`)
-- **ToggleGroupComponent** - `type: :single/:multiple`, `variant:`, `size:`, `value:` with item slots (`value:`) — grouped toggle buttons
+- **ToggleComponent** - `pressed:`, `variant: :default/:outline`, `size: :default/:sm/:lg`, `disabled:` — two-state toggle button (`aria-pressed`); extra HTML options (`aria:`, `title:`) pass through. On state uses the dark `surface-invert` fill
+- **ToggleGroupComponent** - `type: :single/:multiple`, `variant:`, `size:`, `value:`, `aria:` with item slots (`value:`, `disabled:`, `aria:`, `title:`, `class:`, `data:`) — grouped toggle buttons
 
 ### Display Components
 - **TextComponent** - `size: :sm/:md/:lg`
 - **BadgeComponent** - `style: :default/:success/:warning/:error`, progress indicator support
 - **AvatarComponent** - `src:`, `initials:`, `size: :sm/:md/:lg`, `square:`
 - **AlertComponent** - `type: :info/:error/:success/:warning`, optional `title:` for banner-style layout, with footer slot. `dismissible:` adds a close button on the right; `autodismiss:` fades the alert out after `dismiss_after:` ms (default 5000), holding while hovered or focused
-- **ToastComponent** - `timeout:` for auto-dismiss, notification styling
-- **SkeletonComponent** - `title:`, `lines:` for loading states
-- **SpinnerComponent** - Loading spinner
+- **ToastComponent** - `timeout:` for auto-dismiss (paused while hovered or focused), `role="status"` polite announcement
+- **SkeletonComponent** - `with_title:`, `lines:`, `label:` (screen-reader text, default "Loading…") for loading states; pulse only runs with `motion-safe`
+- **SpinnerComponent** - `label:` (default "Loading…") — loading spinner in a `role="status"` region; keeps spinning (slower) under reduced motion via `data-lui-motion="essential"`
 - **ProgressComponent** - `value:`, `max:` — determinate progress bar with accessible `role="progressbar"`
 - **ChartComponent** - `type: :bar/:line/:area`, `data:`, `series:`, `x_key:`, `height:`, `show_grid:`, `show_legend:`, `show_axis:`, `unit: :decimal/:percent/:bytes/:count/:duration_ms`, `y_format:` (callable, wins over `unit:`), `max_x_labels:` (default 8, `nil` disables), `y_min:`, `y_max:`, `span_gaps:`, `curve: :monotone/:linear/:step` (`:natural` aliases `:monotone`; `:step` is step-after with square corners), `dots: :auto/true/false` — dependency-free inline-SVG charts themed with `--lui-theme-chart-1..5`. Charts stretch to the container's full width at any size (the plot is a stretched svg; strokes/dots stay fixed-size via non-scaling-stroke and axis labels are HTML, so nothing distorts). Lines/areas use monotone-cubic curves; `dots: :auto` drops per-point dots past 12 points. Hovering a column shows a tooltip plus a cursor (vertical line for line/area, band for bars) and one active dot per series. Unset `y_max:` rounds up to round tick values (binary steps for `:bytes`); bars are measured from zero, so negatives hang below the baseline; `nil` and unparseable values render as gaps in lines/areas, skipped bars, and `–` in the tooltip
 
@@ -104,26 +104,26 @@ application.register(`${namespace}-example`, ExampleController)
 - **SeparatorComponent** - `orientation: :horizontal/:vertical`, `decorative:` — visual/semantic divider
 - **AspectRatioComponent** - `ratio:` (e.g. `"16/9"`) — constrains content to a fixed aspect ratio (images/video get `object-cover`)
 - **BreadcrumbComponent** - `separator:` (Heroicon name) with item slots (`href:`, `current:`) — navigation trail
-- **CollapsibleComponent** - `open:` with trigger/body slots — animated expand/collapse of a single region
+- **CollapsibleComponent** - `open:` with trigger/body slots — animated expand/collapse of a single region. The trigger slot renders inside a `<button>` (phrasing content only: text, spans, icons — no links/buttons/divs); `aria-expanded` is kept in sync and collapsed content is `inert`
 - **PopoverComponent** - `position:`, `offset:` with trigger/body slots — floating panel anchored to a trigger (Floating UI)
 - **SheetComponent** - `id:`, `title:`, `description:`, `side: :top/:right/:bottom/:left` with trigger/body/actions slots — slide-in drawer over a native `<dialog>`
 - **HoverCardComponent** - `position:`, `offset:`, `open_delay:`, `close_delay:` with trigger/body slots — hover-triggered floating card (Floating UI)
 - **ScrollAreaComponent** - `orientation: :vertical/:horizontal/:both` — scroll container with styled thin scrollbars
-- **ContextMenuComponent** - trigger slot + item slots — right-click menu positioned at the cursor (Floating UI virtual element)
-- **CommandComponent** - `placeholder:`, `empty_text:` with item slots (`value:`) — searchable command list with keyboard nav; dispatches `lui-command:select`
+- **ContextMenuComponent** - trigger slot + item slots — right-click menu positioned at the cursor (Floating UI virtual element); the trigger region is focusable and opens with Shift+F10 or the ContextMenu key. Menu items support Arrow/Home/End/Escape
+- **CommandComponent** - `placeholder:`, `empty_text:` (default "No results"), `label:` (input accessible name, default "Search commands") with item slots (`value:`) — searchable command list with keyboard nav; dispatches `lui-command:select`
 - **NavigationMenuComponent** - item slots (`title:`, `href:`) — horizontal nav with hover/click dropdown panels
-- **MenubarComponent** - menu slots (`title:`) each with item slots — desktop-style menubar (click to open, hover-switch)
+- **MenubarComponent** - menu slots (`title:`) each with item slots — desktop-style menubar (click to open, hover-switch, Left/Right arrows between menus, Up/Down/Home/End/Escape inside)
 - **CarouselComponent** - `loop:`, `show_dots:`, `show_arrows:` with slide slots — horizontal slides with prev/next and dots
-- **ResizableComponent** - `direction: :horizontal/:vertical`, `initial:` with `panel_one`/`panel_two` slots — draggable split panels
+- **ResizableComponent** - `direction: :horizontal/:vertical`, `initial:`, `handle_label:` (default "Resize panels") with `panel_one`/`panel_two` slots — draggable split panels; the handle is a focusable `role="separator"` (Arrow keys nudge 5%, Home/End jump to min/max)
 - **TabsComponent** - `default_tab:`, `variant: :default/:line` with tab slots (`title:`) — tabbed content panels with keyboard navigation
 - **AccordionComponent** - `open_first:` with item slots (`title:`) — expandable/collapsible sections
-- **TableComponent** - `data:`, `actions_title:`, `empty_message:` with column (`sort_key:`, `align:`)/action/bulk_actions slots. Opt-in extras (Polaris IndexTable style): `selectable:` row selection with select-all + indeterminate state and a bulk actions bar overlaying the header when rows are selected (`select_name:` default `ids[]`, `row_id:` symbol/proc for checkbox values, `selected_label:`); server-side sortable column headers — the header sort state is read automatically from the `sort`/`direction` request params (names via `sort_param:`/`direction_param:`), with `sort_key:`/`sort_direction:` acting as the default state before any header is clicked; clickable rows via `row_url:` proc (Turbo-aware). Clicking anywhere on a selectable row toggles its selection; if `row_url:` is set, row clicks navigate instead and only the checkbox cell toggles selection. Selected checkboxes submit with the surrounding form
-- **PaginationComponent** - Page navigation with smart gap rendering
+- **TableComponent** - `data:`, `actions_title:`, `empty_message:` with column (`sort_key:`, `align:`)/action/bulk_actions slots. Opt-in extras (Polaris IndexTable style): `selectable:` row selection with select-all + indeterminate state and a bulk actions bar overlaying the header when rows are selected (`select_name:` default `ids[]`, `row_id:` symbol/proc for checkbox values, `row_label:` symbol/proc naming each row checkbox "Select <label>", `selected_label:`); server-side sortable column headers — the header sort state is read automatically from the `sort`/`direction` request params (names via `sort_param:`/`direction_param:`), with `sort_key:`/`sort_direction:` acting as the default state before any header is clicked; clickable rows via `row_url:` proc (Turbo-aware). Clicking anywhere on a selectable row toggles its selection; if `row_url:` is set, row clicks navigate instead and only the checkbox cell toggles selection. Selected checkboxes submit with the surrounding form
+- **PaginationComponent** - `label:` (default "Pagination"), `previous_label:`, `next_label:` — `<nav>` with smart gap rendering; current page has `aria-current="page"`, unavailable prev/next render as `aria-disabled` spans
 - **DescriptionListComponent** - `class:`, `data:` with item slots (`label:`, `value:`, plus `class:`/`label_class:`/`data:` for a single row) — key-value list; values can also come from a block (`dl.with_item(label: "Seats") { user.seats }` works even when the block returns a non-String). Labels and values wrap instead of overflowing their container, so long IDs, tokens, and URLs are safe
-- **DropdownComponent** - `trigger_text:`, `anchor:`, `position:` with item slots
+- **DropdownComponent** - `trigger_text:`, `anchor:`, `position:` with item slots — Floating UI positioned (flips/shifts to stay on screen); WAI-ARIA menu keyboard support (Arrow/Home/End/Escape/Tab)
 - **ModalComponent** - `id:`, `title:`, `description:`, `open:`, `variant: :default/:alert`, `confirm_text:`, `cancel_text:`, `confirm_style: :default/:destructive` with trigger/body/actions/confirm slots — dialog; `:alert` variant renders `role="alertdialog"` with built-in cancel/confirm buttons, blocks backdrop dismissal, and confirm dispatches `lui-modal:confirm`
-- **TooltipComponent** - `text:`, `position: :top/:bottom/:left/:right`, `active:`
-- **LayoutComponent** - `sidebar_width:` with header/sections/sidebar/footer/mobile_header slots for app shell layout. Uses `surface-page` background with frosted glass sidebar (backdrop blur). Add `lui-page-gradient` class for theme-aware radial gradient overlays (light/dark)
+- **TooltipComponent** - `text:`, `position: :top/:bottom/:left/:right`, `active:` — shown on hover and keyboard focus, linked to the trigger with `aria-describedby`; wrap non-focusable content in something focusable to make it keyboard-reachable
+- **LayoutComponent** - `sidebar_width:` (one of `w-56`/`w-60`/`w-64`/`w-72`/`w-80`; main content padding follows it) with header/sections/sidebar/footer/mobile_header slots for app shell layout. Uses `surface-page` background with frosted glass sidebar (`surface-aside` + backdrop blur). The mobile drawer is a native `<dialog>` (focus trap, Escape to close). Add `lui-page-gradient` class for theme-aware radial gradient overlays (light/dark)
 - **AuthLayoutComponent** - Centered full-page layout for authentication pages (Devise sign in/sign up/password reset/confirmation/unlock). Wraps content in a `surface-secondary` card on `surface-page` background with `lui-page-gradient`. Pair with a `lui:grid lui:w-full lui:max-w-sm lui:grid-cols-1 lui:gap-8` form
 - **SidebarSectionComponent** - `title:` - Groups sidebar links with optional section title
 - **SidebarLinkComponent** - `title:`, `url:`, `icon:`, `current:`, `animate_icon:` - Navigation link with Heroicon support, active state, and optional icon bounce animation on hover
@@ -330,12 +330,17 @@ LightningUiKit uses CSS custom properties for theming. All components use semant
 | `surface-hover` | Hover background | `lui:hover:bg-surface-hover` |
 | `foreground` | Primary text | `lui:text-foreground` |
 | `foreground-secondary` | Secondary text | `lui:text-foreground-secondary` |
-| `foreground-muted` | Muted text | `lui:text-foreground-muted` |
+| `foreground-muted` | Muted text (≥4.5:1 on every surface) | `lui:text-foreground-muted` |
+| `foreground-faint` | Icons/decoration only (≥3:1) — never body text | `lui:text-foreground-faint` |
 | `foreground-invert` | Inverted text | `lui:text-foreground-invert` |
 | `border` | Default border | `lui:border-border` |
 | `border-hover` | Hover border | `lui:border-border-hover` |
 | `border-subtle` | Subtle border | `lui:border-border-subtle` |
-| `focus` | Focus ring | `lui:focus:outline-focus` |
+| `border-input` | Form control outline (≥3:1) | `lui:border-border-input` |
+| `border-input-hover` | Form control outline on hover | `lui:data-[hover]:border-border-input-hover` |
+| `surface-aside` | Translucent sidebar background | `lui:bg-surface-aside` |
+| `switch-track` / `switch-knob` | Switch off-state track and knob | `lui:bg-switch-track` |
+| `focus` | Focus ring (use `FOCUS_RING` in components) | `lui:focus-visible:outline-focus` |
 | `interactive` | Interactive accent | `lui:bg-interactive` |
 | `destructive` | Destructive actions | `lui:bg-destructive` |
 | `destructive-border` | Destructive border | `lui:border-destructive-border` |
@@ -361,6 +366,11 @@ Create custom themes by overriding CSS custom properties:
   <%= lui.button { "Themed button" } %>
 </body>
 ```
+
+### Accessibility Conventions
+
+- **Focus**: every focusable element shows a `:focus-visible` ring. Inside components use `LightningUiKit::BaseComponent::FOCUS_RING` (`lui:focus-visible:outline-solid lui:focus-visible:outline-2 lui:focus-visible:outline-offset-2 lui:focus-visible:outline-focus`) — `outline-solid` is required because `outline-hidden`/`outline-none` zero the outline style.
+- **Reduced motion**: `application.css` collapses all kit transitions/animations under `prefers-reduced-motion: reduce`. Motion that carries meaning (spinners) opts out with `data-lui-motion="essential"`. Decorative loops use `lui:motion-safe:`.
 
 ### Token File Location
 

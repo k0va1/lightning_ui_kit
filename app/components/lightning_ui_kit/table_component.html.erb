@@ -1,8 +1,8 @@
-<div <% if interactive? %>data-controller="lui-table"<% end %> class="lui:relative lui:border-border-subtle lui:border lui:rounded-lg">
+<div <% if interactive? %>data-controller="lui-table"<% end %> class="lui:relative lui:border-border-subtle lui:border lui:rounded-lg lui:bg-surface">
   <% if selectable? && bulk_actions? %>
     <div
       data-lui-table-target="bulkBar"
-      class="lui:absolute lui:inset-x-0 lui:top-0 lui:z-10 lui:hidden lui:h-[calc(2.5rem+1px)] lui:items-center lui:gap-4 lui:rounded-t-[calc(var(--lui-radius-lg)-1px)] lui:border-b lui:border-b-border lui:bg-surface lui:pl-4 lui:pr-4"
+      class="lui:absolute lui:inset-x-0 lui:top-0 lui:z-10 lui:hidden lui:min-h-[calc(2.5rem+1px)] lui:flex-wrap lui:items-center lui:gap-x-4 lui:gap-y-2 lui:py-1.5 lui:rounded-t-[calc(var(--lui-radius-lg)-1px)] lui:border-b lui:border-b-border lui:bg-surface lui:pl-4 lui:pr-4"
       >
       <span class="lui:group/cb lui:relative lui:inline-flex lui:items-center lui:justify-center">
         <input
@@ -66,7 +66,7 @@
             </th>
           <% end %>
           <% if actions.present? %>
-            <th scope="col" class="lui:border-b lui:border-b-border lui:px-4 lui:py-2 lui:font-medium lui:whitespace-nowrap"><%= @actions_title %></th>
+            <th scope="col" class="<%= actions_header_classes %>"><%= @actions_title %></th>
           <% end %>
         </tr>
       </thead>
@@ -78,7 +78,7 @@
             </td>
           </tr>
         <% else %>
-          <% @data.each do |row| %>
+          <% @data.each_with_index do |row, index| %>
             <% url = row_url_for(row) %>
             <tr
               class="lui:group lui:data-selected:bg-surface-hover <%= "lui:cursor-pointer lui:hover:bg-surface-hover" if url || selectable? %>"
@@ -100,7 +100,7 @@
                       name="<%= @select_name %>"
                       value="<%= row_value(row) %>"
                       class="<%= checkbox_input_classes %>"
-                      aria-label="Select row"
+                      aria-label="<%= row_checkbox_label(row, index) %>"
                       data-lui-table-target="rowCheckbox"
                       data-action="change->lui-table#update"
                       >
@@ -116,7 +116,7 @@
                 </td>
               <% end %>
               <% if actions.present? %>
-                <td class="lui:p-4 lui:border-b lui:border-border-subtle lui:group-last:border-b-0 lui:whitespace-nowrap">
+                <td class="<%= actions_cell_classes(url) %>">
                   <div class="lui:flex lui:gap-3">
                     <% actions.each do |action| %>
                       <%= action.call(row) %>

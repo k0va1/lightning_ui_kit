@@ -50,4 +50,43 @@ class LightningUiKit::ResizableComponentTest < ViewComponent::TestCase
 
     assert_includes result.to_html, "flex-basis: 30%;"
   end
+
+  def test_handle_is_keyboard_operable_separator
+    result = render_inline(LightningUiKit::ResizableComponent.new(initial: 30)) do |resizable|
+      resizable.with_panel_one { "a" }
+      resizable.with_panel_two { "b" }
+    end
+
+    handle = result.at_css('[data-lui-resizable-target="handle"]')
+    assert_equal "separator", handle["role"]
+    assert_equal "0", handle["tabindex"]
+    assert_equal "vertical", handle["aria-orientation"]
+    assert_equal "30", handle["aria-valuenow"]
+    assert_equal "10", handle["aria-valuemin"]
+    assert_equal "90", handle["aria-valuemax"]
+    assert_equal "Resize panels", handle["aria-label"]
+    assert_includes handle["data-action"], "keydown->lui-resizable#keydown"
+    assert_includes handle["class"], LightningUiKit::BaseComponent::FOCUS_RING
+    refute_includes handle["class"], "interactive"
+  end
+
+  def test_custom_handle_label_and_vertical_orientation
+    result = render_inline(LightningUiKit::ResizableComponent.new(direction: :vertical, handle_label: "Resize editor")) do |resizable|
+      resizable.with_panel_one { "a" }
+      resizable.with_panel_two { "b" }
+    end
+
+    handle = result.at_css('[data-lui-resizable-target="handle"]')
+    assert_equal "Resize editor", handle["aria-label"]
+    assert_equal "horizontal", handle["aria-orientation"]
+  end
+
+  def test_aria_valuenow_clamped_to_range
+    result = render_inline(LightningUiKit::ResizableComponent.new(initial: 95)) do |resizable|
+      resizable.with_panel_one { "a" }
+      resizable.with_panel_two { "b" }
+    end
+
+    assert_equal "90", result.at_css('[data-lui-resizable-target="handle"]')["aria-valuenow"]
+  end
 end

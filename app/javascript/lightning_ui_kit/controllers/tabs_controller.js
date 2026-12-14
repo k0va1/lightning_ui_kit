@@ -40,12 +40,6 @@ export default class extends Controller {
     });
   }
 
-  tabTargetConnected() {
-    this.tabTargets.forEach((tab) => {
-      tab.addEventListener("keydown", this.handleKeydown.bind(this));
-    });
-  }
-
   handleKeydown(event) {
     const currentIndex = this.tabTargets.indexOf(event.currentTarget);
     let newIndex;
@@ -72,6 +66,9 @@ export default class extends Controller {
     }
 
     this.activate(newIndex);
-    this.tabTargets[newIndex].focus();
+    const tab = this.tabTargets[newIndex];
+    tab.focus();
+    // The tab list scrolls horizontally on narrow screens; keep the active tab visible.
+    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }

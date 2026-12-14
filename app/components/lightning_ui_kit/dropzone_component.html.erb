@@ -2,24 +2,20 @@
   <template data-lui-dropzone-target="template">
     <div class="lui:w-full lui:grid lui:gap-1 lui:my-4" id="#NEW_FILE" data-lui-dropzone-target="file">
       <div class="lui:flex lui:items-center lui:justify-between lui:gap-2">
-        <div class="lui:flex lui:items-center lui:gap-2">
-          <%= heroicon("document", variant: :outline, options: {class: "lui:w-10 lui:h-10 lui:text-focus"}) %>
-          <div class="lui:grid lui:gap-1">
-            <h4 class="lui:text-foreground lui:text-sm lui:font-normal lui:leading-snug" data-lui-dropzone-target="filename"></h4>
-            <h5 class="lui:text-foreground-muted lui:text-xs lui:font-normal lui:leading-[18px]" data-lui-dropzone-target="status"></h5>
+        <div class="lui:flex lui:min-w-0 lui:items-center lui:gap-2">
+          <%= heroicon("document", variant: :outline, options: {class: "lui:w-10 lui:h-10 lui:shrink-0 lui:text-foreground-muted"}) %>
+          <div class="lui:grid lui:min-w-0 lui:gap-1">
+            <p class="lui:text-foreground lui:text-sm lui:font-normal lui:leading-snug lui:break-all" data-lui-dropzone-target="filename"></p>
+            <p class="lui:text-foreground-muted lui:text-xs lui:font-normal lui:leading-[18px]" data-lui-dropzone-target="status" aria-live="polite"></p>
           </div>
         </div>
-        <%= heroicon(
-          "x-circle",
-          variant: :outline,
-          options: {
-            class: "lui:w-6 lui:h-6 lui:text-foreground-muted lui:hover:text-focus lui:hover:cursor-pointer",
-            data_action: "click->lui-dropzone#removeFile"
-          }) %>
+        <button type="button" class="<%= remove_button_classes %>" aria-label="<%= remove_file_label %>" data-action="click->lui-dropzone#removeFile">
+          <%= heroicon("x-circle", variant: :outline, options: {class: "lui:w-6 lui:h-6"}) %>
+        </button>
       </div>
       <div class="lui:relative lui:flex lui:items-center lui:gap-2.5 lui:py-1.5">
         <div class="lui:relative lui:w-full lui:h-2.5 lui:overflow-hidden lui:rounded-3xl lui:bg-surface-tertiary">
-          <div data-lui-dropzone-target="progressbar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 0%" class="lui:flex lui:h-full lui:items-center lui:justify-center lui:bg-interactive lui:text-foreground-invert lui:rounded-3xl"></div>
+          <div data-lui-dropzone-target="progressbar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%" class="lui:flex lui:h-full lui:items-center lui:justify-center lui:bg-surface-invert lui:text-foreground-invert lui:rounded-3xl"></div>
         </div>
         <span data-lui-dropzone-target="percentage-progress" class="lui:ml-2 lui:bg-surface lui:rounded-full lui:text-foreground lui:text-xs lui:font-medium lui:flex lui:justify-center lui:items-center">0%</span>
       </div>
@@ -35,9 +31,9 @@
     ) %>
   <% end %>
 
-  <div class="lui:py-9 lui:bg-surface-secondary lui:rounded-2xl lui:border lui:border-border lui:border-dotted lui:hover:cursor-pointer lui:hover:bg-surface-tertiary" data-action="click->lui-dropzone#selectFiles">
+  <div class="lui:py-9 lui:bg-surface-secondary lui:rounded-2xl lui:border lui:border-border lui:border-dotted lui:hover:cursor-pointer lui:hover:bg-surface-tertiary <%= FOCUS_RING %>" role="button" tabindex="0" data-action="click->lui-dropzone#selectFiles keydown.enter->lui-dropzone#selectFiles keydown.space->lui-dropzone#selectFiles">
     <div class="lui:mb-3 lui:flex lui:items-center lui:justify-center">
-      <%= heroicon("cloud-arrow-up", variant: :outline, options: {class: "lui:w-10 lui:h-10 lui:text-focus"}) %>
+      <%= heroicon("cloud-arrow-up", variant: :outline, options: {class: "lui:w-10 lui:h-10 lui:text-foreground-muted"}) %>
     </div>
     <p class="lui:text-center lui:text-foreground lui:text-base lui:font-medium lui:leading-snug"><%= t("dropzone.default_message") %></p>
     <% if @placeholder %>

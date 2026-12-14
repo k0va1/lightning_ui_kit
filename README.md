@@ -48,6 +48,12 @@ Use the `lui` helper to render components:
 <%= lui.switch(name: :notifications, label: "Enable notifications") %>
 ```
 
+Browsers switch off macOS text replacements in `type="email"` fields, so email inputs render as `type="text"` with `inputmode="email"`, `autocomplete="email"` and a format `pattern` by default: text replacements work, and the email keyboard, autofill and a basic format check stay. Pass `allow_text_replacement: false` for a native `type="email"` input.
+
+```erb
+<%= lui.input(name: :email, type: :email, label: "Email", allow_text_replacement: false) %>
+```
+
 ### With Rails Form Builder
 
 ```erb
@@ -156,6 +162,15 @@ Override `--lui-theme-*` CSS variables to create your own theme:
 ```
 
 Full token definitions are in `app/assets/stylesheets/lightning_ui_kit/themes.css`.
+
+Text tokens meet WCAG AA contrast (4.5:1) in both built-in themes, and form-control outlines (`border-input`) meet 3:1. Keep those ratios when overriding tokens. `foreground-faint` is for icons and decoration only.
+
+## Accessibility
+
+- Every interactive component works from the keyboard and shows a visible `:focus-visible` ring.
+- Menus, combobox, command, tabs, accordion and dialogs follow the WAI-ARIA patterns. They expose `aria-expanded`, `aria-controls`, `aria-activedescendant` and the right roles.
+- Icon-only controls need a name: pass `aria: {label: "…"}` (for example `lui.button(icon: "plus", aria: {label: "Add item"})`).
+- With `prefers-reduced-motion: reduce`, kit transitions and animations are switched off. Spinners keep turning, more slowly, because the motion is what tells the user that something is loading.
 
 ## Contributing
 

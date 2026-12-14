@@ -1,10 +1,23 @@
 <%= tag.div(data: data, class: "lui:relative") do %>
-  <div data-action="contextmenu->lui-context-menu#open" class="<%= trigger_classes %>">
+  <div
+    tabindex="0"
+    aria-controls="<%= content_id %>"
+    aria-keyshortcuts="Shift+F10"
+    data-lui-context-menu-target="trigger"
+    data-action="contextmenu->lui-context-menu#open keydown->lui-context-menu#triggerKeydown"
+    class="<%= trigger_classes %>"
+  >
     <%= trigger %>
   </div>
-  <div data-lui-context-menu-target="content" role="menu" class="<%= content_classes %>">
+  <div
+    id="<%= content_id %>"
+    role="menu"
+    data-lui-context-menu-target="content"
+    data-action="keydown->lui-context-menu#menuKeydown contextmenu->lui-context-menu#suppress"
+    class="<%= content_classes %>"
+  >
     <% items.each do |item| %>
-      <div role="menuitem" class="<%= item_classes %>" data-action="click->lui-context-menu#close">
+      <div role="menuitem" tabindex="-1" class="<%= item_classes %>" data-action="click->lui-context-menu#select">
         <%= item %>
       </div>
     <% end %>

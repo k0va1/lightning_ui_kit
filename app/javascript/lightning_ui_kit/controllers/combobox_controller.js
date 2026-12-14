@@ -14,6 +14,7 @@ export default class extends Controller {
     "hiddenFields",
     "loading",
     "noResults",
+    "error",
     "createOption",
     "createOptionText"
   ]
@@ -36,6 +37,7 @@ export default class extends Controller {
     this.filteredOptions = []
     this.cleanup = null
     this.debounceTimer = null
+    this.fetchFailed = false
 
     // Store original selected for detecting removals in association mode
     this.originalSelected = this.deepClone(this.selectedValue)
@@ -110,6 +112,7 @@ export default class extends Controller {
           this.fetchOptions(query)
         }, this.debounceValue)
       } else {
+        this.fetchFailed = false
         this.filteredOptions = []
         this.renderOptions()
       }
@@ -306,6 +309,7 @@ export default class extends Controller {
   }
 
   async fetchOptions(query) {
+    this.fetchFailed = false
     this.showLoading()
 
     try {
@@ -322,12 +326,17 @@ export default class extends Controller {
       if (!response.ok) throw new Error("Network error")
 
       const data = await response.json()
+      this.fetchFailed = false
       this.filteredOptions = data
       this.highlightedIndex = data.length > 0 ? 0 : -1
       this.renderOptions()
     } catch (error) {
       console.error("Combobox fetch error:", error)
+      // Distinct from "no results": the request failed, so tell the user
+      // the list couldn't load rather than implying nothing matched.
+      this.fetchFailed = true
       this.filteredOptions = []
+      this.highlightedIndex = -1
       this.renderOptions()
     } finally {
       this.hideLoading()
@@ -341,11 +350,19 @@ export default class extends Controller {
     container.innerHTML = ""
 
     if (this.filteredOptions.length === 0) {
-      this.showNoResults()
+      if (this.fetchFailed) {
+        this.hideNoResults()
+        this.showError()
+      } else {
+        this.hideError()
+        this.showNoResults()
+      }
+      this.syncActiveDescendant()
       return
     }
 
     this.hideNoResults()
+    this.hideError()
 
     this.filteredOptions.forEach((opt, index) => {
       const template = this.optionTemplateTarget.content.cloneNode(true)
@@ -354,12 +371,13 @@ export default class extends Controller {
       optionEl.dataset.value = opt.value
       optionEl.dataset.label = opt.label
       optionEl.dataset.index = index
+      optionEl.id = this.optionId(index)
       optionEl.querySelector("[data-label]").textContent = opt.label
 
       const isSelected = this.isValueSelected(opt.value)
+      optionEl.setAttribute("aria-selected", isSelected ? "true" : "false")
       if (isSelected) {
         optionEl.dataset.selected = "true"
-        optionEl.setAttribute("aria-selected", "true")
         optionEl.querySelector("[data-checkmark]").classList.remove("lui:hidden")
       }
 
@@ -374,6 +392,8 @@ export default class extends Controller {
 
       container.appendChild(template)
     })
+
+    this.syncActiveDescendant()
   }
 
   updateSelectedTags() {
@@ -393,7 +413,7 @@ export default class extends Controller {
       tag.setAttribute("data-combobox-tag", "true")
       tag.className = "lui:inline-flex lui:items-center lui:gap-1 lui:rounded-md lui:bg-surface-tertiary lui:px-2 lui:py-0.5 lui:text-sm lui:text-foreground-secondary"
       tag.innerHTML = `
-        <span class="lui:truncate lui:max-w-[150px]">${this.escapeHtml(label)}</span>
+        <span class="lui:truncate lui:max-w-[150px]" title="${this.escapeHtml(String(label))}">${this.escapeHtml(String(label))}</span>
         <button type="button" data-value="${this.escapeHtml(String(value))}" data-action="click->lui-combobox#removeTag" class="lui:text-foreground-muted lui:hover:text-foreground-secondary lui:flex-shrink-0 lui:ml-0.5">
           <svg class="lui:h-3.5 lui:w-3.5" viewBox="0 0 16 16" fill="currentColor">
             <path d="M5.28 4.22a.75.75 0 00-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 101.06 1.06L8 9.06l2.72 2.72a.75.75 0 101.06-1.06L9.06 8l2.72-2.72a.75.75 0 00-1.06-1.06L8 6.94 5.28 4.22z"/>
@@ -503,6 +523,7 @@ export default class extends Controller {
     this.isOpen = true
     this.listboxTarget.classList.remove("lui:hidden")
     this.inputTarget.setAttribute("aria-expanded", "true")
+    this.syncActiveDescendant()
 
     // Use inputWrapper for positioning in multiple mode, otherwise use input
     const referenceEl = this.hasInputWrapperTarget ? this.inputWrapperTarget : this.inputTarget
@@ -521,6 +542,7 @@ export default class extends Controller {
     this.listboxTarget.classList.add("lui:hidden")
     this.inputTarget.setAttribute("aria-expanded", "false")
     this.highlightedIndex = -1
+    this.syncActiveDescendant()
     this.destroyFloating()
   }
 
@@ -581,6 +603,28 @@ export default class extends Controller {
         delete el.dataset.highlighted
       }
     })
+    this.syncActiveDescendant()
+  }
+
+  // Point the input's aria-activedescendant at the highlighted option so
+  // screen readers announce it while focus stays in the input. Cleared when
+  // the list is closed or nothing is highlighted.
+  syncActiveDescendant() {
+    if (!this.hasInputTarget) return
+
+    const highlighted = this.isOpen && this.highlightedIndex >= 0
+      ? this.optionTargets[this.highlightedIndex]
+      : null
+
+    if (highlighted && highlighted.id) {
+      this.inputTarget.setAttribute("aria-activedescendant", highlighted.id)
+    } else {
+      this.inputTarget.removeAttribute("aria-activedescendant")
+    }
+  }
+
+  optionId(index) {
+    return `${this.optionsContainerTarget.id || "lui-combobox-listbox"}-option-${index}`
   }
 
   selectHighlighted() {
@@ -648,6 +692,7 @@ export default class extends Controller {
     if (this.hasLoadingTarget) {
       this.loadingTarget.classList.remove("lui:hidden")
       this.hideNoResults()
+      this.hideError()
     }
   }
 
@@ -669,6 +714,18 @@ export default class extends Controller {
     }
   }
 
+  showError() {
+    if (this.hasErrorTarget) {
+      this.errorTarget.classList.remove("lui:hidden")
+    }
+  }
+
+  hideError() {
+    if (this.hasErrorTarget) {
+      this.errorTarget.classList.add("lui:hidden")
+    }
+  }
+
   clearDebounce() {
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
@@ -676,10 +733,14 @@ export default class extends Controller {
     }
   }
 
+  // Escapes text for use in both element content and quoted attribute values.
   escapeHtml(text) {
-    const div = document.createElement("div")
-    div.textContent = text
-    return div.innerHTML
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
   }
 
   // Helper to get the value from an item (handles both simple values and objects)

@@ -14,9 +14,13 @@ class LightningUiKit::PopoverComponent < LightningUiKit::BaseComponent
     @options = options
   end
 
+  def content_id
+    @content_id ||= "lui-popover-#{object_id}"
+  end
+
   def content_classes
     merge_classes([
-      "lui:hidden lui:z-50 lui:w-72 lui:rounded-md lui:border lui:border-border lui:bg-surface lui:p-4 lui:text-foreground lui:shadow-md lui:outline-none",
+      "lui:hidden lui:z-50 lui:w-72 lui:rounded-md lui:border lui:border-border lui:bg-surface lui:p-4 lui:text-foreground lui:shadow-md lui:overflow-y-auto",
       @options[:class]
     ].compact.join(" "))
   end
@@ -26,7 +30,7 @@ class LightningUiKit::PopoverComponent < LightningUiKit::BaseComponent
       controller: "lui-popover",
       lui_popover_position_value: @position,
       lui_popover_offset_value: @offset,
-      action: "keydown.esc@window->lui-popover#hide click@window->lui-popover#hideOnClickOutside"
+      action: "keydown.esc@window->lui-popover#closeOnEscape click@window->lui-popover#hideOnClickOutside"
     }.merge(@options[:data] || {})
   end
 end

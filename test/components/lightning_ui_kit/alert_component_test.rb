@@ -111,7 +111,7 @@ class LightningUiKit::AlertComponentTest < ViewComponent::TestCase
     button = result.css('button[data-action="lui-alert#close"]').first
 
     assert button
-    assert_equal "Dismiss", button["aria-label"]
+    assert_equal "Dismiss alert", button["aria-label"]
     assert_includes button["class"], "lui:ms-auto"
     assert_includes button["class"], "lui:cursor-pointer"
     assert_equal 1, result.css('[data-controller="lui-alert"]').size
@@ -139,5 +139,18 @@ class LightningUiKit::AlertComponentTest < ViewComponent::TestCase
     result = render_inline(LightningUiKit::AlertComponent.new(autodismiss: true)) { "Alert" }
 
     assert_equal "5000", result.css('[data-controller="lui-alert"]').first["data-lui-alert-dismiss-after-value"]
+  end
+
+  def test_error_and_warning_use_distinct_icons
+    error = render_inline(LightningUiKit::AlertComponent.new(type: :error)) { "Error" }.at_css("svg").to_html
+    warning = render_inline(LightningUiKit::AlertComponent.new(type: :warning)) { "Warning" }.at_css("svg").to_html
+
+    refute_equal error, warning
+  end
+
+  def test_dismiss_button_has_focus_ring
+    result = render_inline(LightningUiKit::AlertComponent.new(dismissible: true)) { "Alert" }
+
+    assert_includes result.at_css("button")["class"], "lui:focus-visible:outline-focus"
   end
 end

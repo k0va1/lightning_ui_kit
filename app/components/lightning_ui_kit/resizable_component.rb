@@ -3,11 +3,21 @@ class LightningUiKit::ResizableComponent < LightningUiKit::BaseComponent
   renders_one :panel_two
 
   DIRECTIONS = %i[horizontal vertical].freeze
+  # Must match the min/max values of the lui-resizable controller.
+  MIN_PERCENT = 10
+  MAX_PERCENT = 90
 
-  def initialize(direction: :horizontal, initial: 50, **options)
+  def initialize(direction: :horizontal, initial: 50, handle_label: "Resize panels", **options)
     @direction = DIRECTIONS.include?(direction) ? direction : :horizontal
     @initial = initial
+    @handle_label = handle_label
     @options = options
+  end
+
+  attr_reader :handle_label
+
+  def value_now
+    @initial.to_f.clamp(MIN_PERCENT, MAX_PERCENT).round
   end
 
   def horizontal?
@@ -27,11 +37,12 @@ class LightningUiKit::ResizableComponent < LightningUiKit::BaseComponent
     "flex-basis: #{@initial}%;"
   end
 
+  # The 1px line gets a wider invisible hit area via ::after.
   def handle_classes
     if horizontal?
-      "lui:relative lui:flex lui:w-px lui:shrink-0 lui:cursor-col-resize lui:items-center lui:justify-center lui:bg-border lui:transition-colors lui:hover:bg-interactive"
+      "lui:relative lui:flex lui:w-px lui:shrink-0 lui:cursor-col-resize lui:items-center lui:justify-center lui:bg-border lui:transition-colors lui:hover:bg-foreground-faint lui:focus-visible:bg-foreground-faint lui:after:absolute lui:after:inset-y-0 lui:after:-inset-x-1.5 #{FOCUS_RING}"
     else
-      "lui:relative lui:flex lui:h-px lui:shrink-0 lui:cursor-row-resize lui:items-center lui:justify-center lui:bg-border lui:transition-colors lui:hover:bg-interactive"
+      "lui:relative lui:flex lui:h-px lui:shrink-0 lui:cursor-row-resize lui:items-center lui:justify-center lui:bg-border lui:transition-colors lui:hover:bg-foreground-faint lui:focus-visible:bg-foreground-faint lui:after:absolute lui:after:inset-x-0 lui:after:-inset-y-1.5 #{FOCUS_RING}"
     end
   end
 

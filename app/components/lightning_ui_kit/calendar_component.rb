@@ -34,7 +34,11 @@ class LightningUiKit::CalendarComponent < LightningUiKit::BaseComponent
   end
 
   def nav_button_classes
-    "lui:inline-flex lui:size-7 lui:items-center lui:justify-center lui:rounded-md lui:text-foreground-muted lui:transition-colors lui:hover:bg-surface-hover lui:hover:text-foreground lui:cursor-pointer"
+    "lui:inline-flex lui:size-7 lui:items-center lui:justify-center lui:rounded-md lui:text-foreground-muted lui:transition-colors lui:hover:bg-surface-hover lui:hover:text-foreground lui:cursor-pointer #{FOCUS_RING}"
+  end
+
+  def label_id
+    @label_id ||= "lui-calendar-label-#{SecureRandom.hex(4)}"
   end
 
   def data

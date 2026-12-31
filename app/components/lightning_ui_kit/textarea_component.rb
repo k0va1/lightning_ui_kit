@@ -78,7 +78,12 @@ class LightningUiKit::TextareaComponent < LightningUiKit::BaseComponent
 
   def render_textarea
     if @form
-      @form.text_area(@name, **textarea_html_options)
+      options = textarea_html_options
+      # Without an explicit value the form builder reads the model attribute;
+      # with one, it wins — a textarea often shows a derived string (an array
+      # joined by newlines, say) rather than the attribute itself.
+      options[:value] = @value unless @value.nil?
+      @form.text_area(@name, **options)
     else
       helpers.text_area_tag(@name, @value, **textarea_html_options)
     end
